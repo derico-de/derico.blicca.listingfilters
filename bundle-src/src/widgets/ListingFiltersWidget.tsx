@@ -195,7 +195,7 @@ export function ListingFiltersWidget(props: ListingFiltersWidgetProps) {
             >
               <div className="aurora-group-head">
                 <span id={`${filterId}-name`} className="aurora-group-title">
-                  {t('listingfilters.filter', { position })}
+                  {t('listingfilters.filter', { position, property: property?.title ?? filter.field })}
                 </span>
                 <ItemActions
                   labels={{

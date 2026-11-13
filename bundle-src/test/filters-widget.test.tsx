@@ -151,14 +151,34 @@ describe('the filter rows', () => {
       { field: 'SearchableText', title: '', allowList: [] },
     ]);
 
-    const first = within(screen.getByRole('group', { name: 'Filter 1' }));
-    const second = within(screen.getByRole('group', { name: 'Filter 2' }));
+    const first = within(screen.getByRole('group', { name: '1. Tag' }));
+    const second = within(screen.getByRole('group', { name: '2. Text search' }));
     expect(first.getByRole('combobox', { name: 'Filter 1 property' })).toBeTruthy();
     expect(first.getByRole('button', { name: 'Remove filter 1' })).toBeTruthy();
     expect(first.getByRole('button', { name: 'Remove News' })).toBeTruthy();
     expect(first.queryByRole('textbox', { name: 'Filter 2 title' })).toBeNull();
     expect(second.getByRole('textbox', { name: 'Filter 2 title' })).toBeTruthy();
     expect(second.getByRole('button', { name: 'Move filter 2 up' })).toBeTruthy();
+  });
+
+  it('heads a filter with its number and property', async () => {
+    await renderWidget([
+      { field: 'Subject', title: 'Topic', allowList: [] },
+      { field: 'SearchableText', title: '', allowList: [] },
+    ]);
+
+    expect(screen.getByText('1. Tag')).toBeTruthy();
+    expect(screen.getByText('2. Text search')).toBeTruthy();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filter 1 property' }), {
+      target: { value: 'portal_type' },
+    });
+    expect(screen.getByText('1. Type')).toBeTruthy();
+  });
+
+  it('heads a filter whose property is gone with its field', async () => {
+    await renderWidget([{ field: 'gone', title: '', allowList: [] }]);
+
+    expect(screen.getByRole('group', { name: '1. gone' })).toBeTruthy();
   });
 
   it('heads a filter with its actions, before its fields', async () => {
@@ -301,7 +321,7 @@ describe('in a German editor', () => {
   it('labels a filter and its fields in German', async () => {
     await renderWidget(tags, 'de');
 
-    const filter = within(screen.getByRole('group', { name: 'Filter 1' }));
+    const filter = within(screen.getByRole('group', { name: '1. Tag' }));
     expect(filter.getByRole('combobox', { name: 'Eigenschaft von Filter 1' })).toBeTruthy();
     expect(filter.getByRole('textbox', { name: 'Titel von Filter 1' })).toBeTruthy();
     expect(filter.getByText('Eigenschaft')).toBeTruthy();
@@ -309,6 +329,12 @@ describe('in a German editor', () => {
     expect(filter.getByText('Erlaubte Werte')).toBeTruthy();
     expect(filter.getByRole('combobox', { name: 'Erlaubten Wert zu Filter 1 hinzufügen' })).toBeTruthy();
     expect(filter.getByRole('option', { name: 'Wert hinzufügen…' })).toBeTruthy();
+  });
+
+  it('heads the text search in German', async () => {
+    await renderWidget([{ field: 'SearchableText', title: '', allowList: [] }], 'de');
+
+    expect(screen.getByRole('group', { name: '1. Textsuche' })).toBeTruthy();
   });
 
   it('names the move and remove buttons in German', async () => {
