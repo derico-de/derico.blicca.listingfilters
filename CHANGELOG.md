@@ -2,8 +2,8 @@
 
 ## 1.0.0a3 (unreleased)
 
-
-- Nothing changed yet.
+- Head each filter in the sidebar's **Filters** setting with its number and
+  property, such as "1. Tag" and "2. Text search", instead of "Filter 1".
 
 
 ## 1.0.0a2 (2026-11-13)

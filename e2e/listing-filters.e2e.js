@@ -3,8 +3,8 @@
  *  1. In the editor, results per page stays visible above maximum results
  *     with Filters collapsed. Filters adds a Tag filter with an allow list
  *     and a text search. Each is a framed group around its own fields and
- *     actions, apart from the next, with readable values. The canvas narrows
- *     like a public page:
+ *     actions, headed by its number and property, apart from the next, with
+ *     readable values. The canvas narrows like a public page:
  *     options, the live search from the third letter, the pager and reset
  *     all work, stay in the editor, and none of it is stored.
  *  2. Saved, a visitor sees the allow list's options, in its order. An
@@ -222,6 +222,11 @@ async function setUpFiltersInTheEditor(page) {
   await allowed.selectOption(ELSEWHERE_TAG);
   await add.click();
   await widget.getByRole('combobox', { name: 'Filter 2 property' }).selectOption('SearchableText');
+  expectEqual(
+    await widget.locator('.aurora-group-title').allTextContents(),
+    ['1. Tag', '2. Text search'],
+    'each filter is headed by its number and property',
+  );
 
   const glyph = await widget.getByRole('button', { name: `Remove ${RED}` }).evaluate((node) => {
     const style = getComputedStyle(node);

@@ -5,7 +5,7 @@
     "filterBy": "Ergebnisse filtern nach",
     "batchSize": "Ergebnisse pro Seite",
     "batchSizeHint": "Filter und Suche erfassen alle Seiten. Die maximale Anzahl an Ergebnissen begrenzt weiterhin die gesamte Auflistung.",
-    "filter": "Filter {{position}}",
+    "filter": "{{position}}. {{property}}",
     "filterProperty": "Eigenschaft von Filter {{position}}",
     "filterTitle": "Titel von Filter {{position}}",
     "moveFilterUp": "Filter {{position}} nach oben verschieben",

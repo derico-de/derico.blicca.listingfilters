@@ -5,7 +5,7 @@
     "filterBy": "Filter the results by",
     "batchSize": "Results per page",
     "batchSizeHint": "Filters and the search cover every page. Maximum results still limits the whole listing.",
-    "filter": "Filter {{position}}",
+    "filter": "{{position}}. {{property}}",
     "filterProperty": "Filter {{position}} property",
     "filterTitle": "Filter {{position}} title",
     "moveFilterUp": "Move filter {{position}} up",
