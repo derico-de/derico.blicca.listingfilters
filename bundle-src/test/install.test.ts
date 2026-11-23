@@ -159,6 +159,35 @@ describe('install', () => {
   });
 });
 
+describe('the sidebar words', () => {
+  const entryIn = (catalog: object, key: string): unknown =>
+    key.split('.').reduce<any>((node, part) => node?.[part], catalog);
+
+  // i18next's `cimode` answers every lookup with its key, so a word that
+  // comes back as anything else never went through `translate()`. The core
+  // schema's own fieldsets and fields are the host's words, so they are
+  // left out; an empty core schema makes the add-on name its own fieldset.
+  // The `batchSize` placeholder is a number, not a word.
+  it('all come from the catalog, in German and in English', () => {
+    editorIn('cimode');
+    const schema = install(hostConfig({ ...coreSchema(), fieldsets: [], properties: {} }))
+      .blocks.blocksConfig.listing.blockSchema({ formData: {} });
+    const words = [
+      ...schema.fieldsets.map((fieldset: any) => fieldset.title),
+      ...['filters', 'batchSize'].flatMap((name) => [
+        schema.properties[name].title,
+        schema.properties[name].description,
+      ]),
+    ].filter((word) => word !== undefined);
+
+    expect(words).toHaveLength(5);
+    expect(words.filter((word) => !word.startsWith('listingfilters.'))).toEqual([]);
+    for (const catalog of [locales.de, locales.en]) {
+      expect(words.filter((key) => typeof entryIn(catalog, key) !== 'string')).toEqual([]);
+    }
+  });
+});
+
 describe('the catalogs the bundle exports', () => {
   const keys = (catalog: object, prefix = ''): string[] =>
     Object.entries(catalog).flatMap(([key, value]) =>

@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    # The editor half is committed build output, there is no Node on the
+    # deploy host, so nothing rebuilds it at install time. The
+    # `git diff --exit-code` below is what makes committing an artifact safe.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # pnpm is pinned here rather than by a `packageManager` field in
+      # bundle-src/package.json: pnpm 12 answers that field by writing a
+      # `packageManagerDependencies` block into the lockfile.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: bundle-src/.nvmrc
+          cache: pnpm
+          cache-dependency-path: bundle-src/pnpm-lock.yaml
+
+      # `working-directory`, not `--dir`: the repository root has no
+      # package.json, and pnpm resolves the workspace from where it stands.
+      - name: Install
+        run: pnpm install --frozen-lockfile
+        working-directory: bundle-src
+
+      # Literal words in JSX; `eslint.config.js` says what it covers.
+      - name: Lint
+        run: pnpm lint
+        working-directory: bundle-src
+
+      - name: Typecheck
+        run: pnpm typecheck
+        working-directory: bundle-src
+
+      - name: Build
+        run: pnpm build
+        working-directory: bundle-src
+
+      - name: Test
+        run: pnpm test
+        working-directory: bundle-src
+
+      # If this fails, someone edited bundle-src/src/ and did not rebuild.
+      - name: The committed bundle is the one this source builds
+        run: git diff --exit-code -- src/derico/blicca/listingfilters/static/
