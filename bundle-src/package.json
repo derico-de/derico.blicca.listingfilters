@@ -21,6 +21,7 @@
   ],
   "scripts": {
     "build": "vite build && vite build --config vite.live.config.ts",
+    "lint": "eslint src",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -36,6 +37,8 @@
     "@testing-library/react": "^16.1.0",
     "@types/node": "^26.4.0",
     "@types/react": "^19.0.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-i18next": "^6.1.5",
     "i18next": "26.3.6",
     "jsdom": "^26.0.0",
     "postcss": "^8.5.3",
@@ -43,6 +46,7 @@
     "react-dom": "^19.0.0",
     "react-i18next": "15.7.3",
     "typescript": "^5.7.0",
+    "typescript-eslint": "^8.73.0",
     "vite": "^7.0.0",
     "vitest": "^3.0.0"
   }

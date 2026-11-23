@@ -2,6 +2,10 @@
 
 ## 1.0.0a3 (unreleased)
 
+- The editor half is linted: `pnpm lint` fails on literal JSX text and on a
+  literal `aria-label`, `alt`, `placeholder` or `title`. A test fails when a
+  sidebar word does not come from the catalog or lacks its German entry.
+  Pre-commit and CI run lint, typecheck and the tests.
 - Head each filter in the sidebar's **Filters** setting with its number and
   property, such as "1. Tag" and "2. Text search", instead of "Filter 1".
 

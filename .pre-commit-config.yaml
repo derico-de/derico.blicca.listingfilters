@@ -12,3 +12,25 @@ repos:
       - id: ruff
         args: [--fix]
       - id: ruff-format
+  # The editor half's own checks, the ones CI's bundle job runs. `cd`, not
+  # `pnpm --dir`: pnpm resolves the workspace from where it stands.
+  - repo: local
+    hooks:
+      - id: bundle-lint
+        name: pnpm lint (bundle-src)
+        entry: sh -c 'cd bundle-src && pnpm run lint'
+        language: system
+        files: ^bundle-src/
+        pass_filenames: false
+      - id: bundle-typecheck
+        name: pnpm typecheck (bundle-src)
+        entry: sh -c 'cd bundle-src && pnpm run typecheck'
+        language: system
+        files: ^bundle-src/
+        pass_filenames: false
+      - id: bundle-test
+        name: pnpm test (bundle-src)
+        entry: sh -c 'cd bundle-src && pnpm run test'
+        language: system
+        files: ^bundle-src/
+        pass_filenames: false
