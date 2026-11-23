@@ -16,6 +16,10 @@ export default [
         'error',
         {
           mode: 'jsx-only',
+          // `translate()` and react-i18next's `t()` are the catalog lookups this rule
+          // asks for: their keys are no literal words. The list replaces the
+          // plugin's defaults, so `t` must be named here too.
+          callees: { exclude: ['translate', 't'] },
           'jsx-attributes': { include: ['aria-label', 'alt', 'placeholder', 'title'] },
         },
       ],
