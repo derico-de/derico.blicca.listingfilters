@@ -2,3 +2,13 @@ packages:
   - '.'
 allowBuilds:
   esbuild: true
+
+# The `@plone/*` packages pin their siblings exactly and not always at the same
+# version. These overrides hold the copies the editor holds
+# (`plone.blicca.auroraeditor/wrapper/pnpm-workspace.yaml`), so the tests see
+# one instance of each.
+overrides:
+  '@plone/components': 5.0.0-alpha.7
+  '@plone/helpers': 2.0.0-alpha.11
+  '@plone/plate': 1.0.0-alpha.26
+  '@plone/registry': 4.0.0-alpha.7
