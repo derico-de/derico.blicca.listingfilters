@@ -230,24 +230,25 @@ pnpm typecheck
 pnpm build
 ```
 
-`e2e/` drives the add-on in a running site with playwright-core: in the
+`e2e/` drives the add-on in a browser with playwright-core: in the
 editor, adding a Tag filter with an allow list and a text search, setting the
 results per page, narrowing the canvas, and saving; on the page, as a visitor, the options, the pager, a
 selected option, the live search and reset without a page load, a result
 image held back keeping its box until it loads, next to a listing without
-filters and a second filtered one. It builds its fixture in
-the site `AURORA_E2E_BASE` names and removes it again; the add-on must be
-installed there. Plone leaves `127.0.0.1` unthemed, so use a host name.
+filters and a second filtered one. The test starts its own Plone through a
+plone.app.testing layer (`E2E_TESTING` in `testing.py`, on
+plone.blicca.auroraeditor's browser layer) and builds and removes its fixture
+there. It never talks to a running instance.
 
 ```bash
-cd e2e
-pnpm install
-AURORA_E2E_BASE=http://localhost:8080/Plone AURORA_E2E_PAGE_TYPE=Article pnpm e2e
+uv run --frozen --extra test invoke e2e
 ```
 
-`AURORA_E2E_USER`, `AURORA_E2E_PASSWORD`, `AURORA_E2E_CHROMIUM` (a Chromium
-executable) and `AURORA_E2E_SHOTS` (a directory for screenshots) are optional;
-the header of `e2e/listing-filters.e2e.js` lists them.
+The task installs `e2e/`'s dependencies, writes its output to
+`var/test-logs/` and waits for the machine-wide lock when another e2e suite
+runs. `AURORA_E2E_CHROMIUM` (a Chromium executable) and `AURORA_E2E_ARTIFACTS`
+(a directory for screenshots) are optional; plone.blicca.auroraeditor's
+`e2e/README.md` lists the rest.
 
 Every change to a GenericSetup profile XML file needs an upgrade step, even
 in an alpha release. Scaffold it with `plonecli add upgrade_step`.

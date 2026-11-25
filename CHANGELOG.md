@@ -2,6 +2,8 @@
 
 ## 1.0.0a3 (unreleased)
 
+- The browser test starts its own Plone through a plone.app.testing layer and
+  runs with `invoke e2e`. It no longer needs a running site.
 - The editor half is linted: `pnpm lint` fails on literal JSX text and on a
   literal `aria-label`, `alt`, `placeholder` or `title`. A test fails when a
   sidebar word does not come from the catalog or lacks its German entry.
