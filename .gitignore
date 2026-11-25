@@ -95,3 +95,6 @@ blobs/
 *.log
 .DS_Store
 Thumbs.db
+
+# Logs of `invoke e2e`
+var/
