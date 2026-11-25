@@ -20,29 +20,15 @@
  *  8. A result image takes its box before it has loaded, with no background,
  *     and keeps it once loaded, on the page's first load and after a swap.
  *
- * Prerequisites: a running Plone site with derico.blicca.listingfilters
- * installed. Configure via environment:
- *   AURORA_E2E_BASE       site to build the fixture in
- *                         (default http://localhost:8099/Plone1; Plone leaves
- *                         127.0.0.1 unthemed, so use a host name)
- *   AURORA_E2E_USER       login    (default admin)
- *   AURORA_E2E_PASSWORD   password (default admin)
- *   AURORA_E2E_CHROMIUM   chromium executable (default: playwright-core's)
- *   AURORA_E2E_PAGE_TYPE  fixture portal_type (default Document) — set to
- *                         Article where only that type has blocks
- *   AURORA_E2E_SHOTS      directory for screenshots (default: none)
- *
- * Run: pnpm e2e   (after `pnpm install` in this directory)
+ * Run through tests/test_e2e.py (`invoke e2e`): the harness serves a throwaway
+ * Plone with this add-on and sets AURORA_E2E_BASE, AURORA_E2E_USER and
+ * AURORA_E2E_PASSWORD. AURORA_E2E_ARTIFACTS names a directory for screenshots.
  */
-const { chromium } = require('playwright-core');
+const { api, BASE, fail, login, newContext, remove, run } = require('@blicca/aurora-e2e/smoke-helpers');
 
-const BASE = process.env.AURORA_E2E_BASE || 'http://localhost:8099/Plone1';
-const USER = process.env.AURORA_E2E_USER || 'admin';
-const PASSWORD = process.env.AURORA_E2E_PASSWORD || 'admin';
-const EXECUTABLE = process.env.AURORA_E2E_CHROMIUM;
-const PAGE_TYPE = process.env.AURORA_E2E_PAGE_TYPE || 'Document';
-const SHOTS = process.env.AURORA_E2E_SHOTS;
-const AUTH = 'Basic ' + Buffer.from(`${USER}:${PASSWORD}`).toString('base64');
+const VIEWPORT = { viewport: { width: 1400, height: 1000 } };
+const PAGE_TYPE = 'Article';
+const SHOTS = process.env.AURORA_E2E_ARTIFACTS;
 
 const FOLDER_ID = 'listingfilters-e2e';
 const ELSEWHERE_ID = 'listingfilters-e2e-elsewhere';
@@ -68,31 +54,10 @@ const ITEMS = [
   { id: 'gamma', title: 'Gamma', subjects: [GREEN], description: 'Holds the needle', image: IMAGE },
 ];
 
-async function api(method, path, body) {
-  const response = await fetch(`${BASE}${path}`, {
-    method,
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: AUTH },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (response.status === 423 && method === 'DELETE') {
-    await api('DELETE', `${path}/@lock`, { force: true });
-    return api(method, path, body);
-  }
-  if (!response.ok && response.status !== 404) {
-    throw new Error(`${method} ${path} -> ${response.status}`);
-  }
-  return response.status === 204 || response.status === 404 ? undefined : response.json();
-}
-
 async function cleanup() {
-  await api('DELETE', `/${FOLDER_ID}/${PAGE_ID}`);
-  await api('DELETE', `/${FOLDER_ID}`);
-  await api('DELETE', `/${ELSEWHERE_ID}`);
-}
-
-function fail(message) {
-  console.error(`FAIL: ${message}`);
-  process.exitCode = 1;
+  await remove(`${FOLDER_ID}/${PAGE_ID}`);
+  await remove(FOLDER_ID);
+  await remove(ELSEWHERE_ID);
 }
 
 function expectEqual(actual, expected, what) {
@@ -163,13 +128,7 @@ async function buildFixture() {
 }
 
 async function setUpFiltersInTheEditor(page) {
-  await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
-  await page.fill('input[name="__ac_name"]', USER);
-  await page.fill('input[name="__ac_password"]', PASSWORD);
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
-    page.press('input[name="__ac_password"]', 'Enter'),
-  ]);
+  await login(page);
   await page.goto(`${BASE}/${FOLDER_ID}/${PAGE_ID}/@@aurora-edit`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-slate-editor]', { timeout: 90000 });
   const block = page.locator(`[data-slate-editor] [data-block-id="${BLOCK_ID}"]`);
@@ -256,7 +215,7 @@ async function setUpFiltersInTheEditor(page) {
     page.waitForResponse((response) => response.request().method() === 'PATCH' && response.ok(), { timeout: 15000 }),
     page.click('.aurora-save'),
   ]);
-  const saved = await api('GET', `/${FOLDER_ID}/${PAGE_ID}`);
+  const saved = (await api('GET', `/${FOLDER_ID}/${PAGE_ID}`)).body;
   const stored = saved.blocks.__somersault__.value.find((node) => node.id === BLOCK_ID);
   expectEqual(
     stored.filters,
@@ -583,7 +542,7 @@ async function visitTwoListings(page) {
 
 async function addSecondFilteredListing() {
   const path = `/${FOLDER_ID}/${PAGE_ID}`;
-  const { blocks } = await api('GET', path);
+  const { blocks } = (await api('GET', path)).body;
   const filters = [{ field: 'Subject', title: '', allowList: [] }];
   const value = [
     ...blocks.__somersault__.value.map(({ items: _derived, ...node }) => node),
@@ -592,31 +551,16 @@ async function addSecondFilteredListing() {
   await api('PATCH', path, { blocks: { ...blocks, __somersault__: { ...blocks.__somersault__, value } } });
 }
 
-(async () => {
-  await buildFixture();
-  const browser = await chromium.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
-  const pageErrors = [];
-  const newPage = async (context) => {
-    const page = await context.newPage();
-    page.on('pageerror', (error) => pageErrors.push(error.stack || String(error)));
-    page.on('dialog', (dialog) => dialog.accept());
-    return page;
-  };
-
-  try {
-    const viewport = { width: 1400, height: 1000 };
-    await setUpFiltersInTheEditor(await newPage(await browser.newContext({ viewport })));
-    await visit(await newPage(await browser.newContext({ viewport })));
-    await visitWithSlowImages(await newPage(await browser.newContext({ viewport })));
+run(
+  'listing-filters',
+  async (first, { browser, seen }) => {
+    const newPage = async () => (await newContext(browser, seen, VIEWPORT)).newPage();
+    await buildFixture();
+    await setUpFiltersInTheEditor(first);
+    await visit(await newPage());
+    await visitWithSlowImages(await newPage());
     await addSecondFilteredListing();
-    await visitTwoListings(await newPage(await browser.newContext({ viewport })));
-    if (pageErrors.length) fail(`uncaught page errors:\n${pageErrors.join('\n')}`);
-    if (process.exitCode !== 1) console.log('PASS');
-  } finally {
-    await browser.close();
-    await cleanup();
-  }
-})().catch((error) => {
-  console.error('E2E crashed:', error);
-  process.exit(1);
-});
+    await visitTwoListings(await newPage());
+  },
+  { cleanup, context: VIEWPORT },
+);
