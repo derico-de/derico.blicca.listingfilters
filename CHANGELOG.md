@@ -2,6 +2,10 @@
 
 ## 1.0.0a3 (unreleased)
 
+- Develop and test against the `@plone/*` packages the editor ships
+  (`@plone/cmsui` 1.0.0-alpha.15).
+- A test fails when a component uses an editor utility class that is in none
+  of those packages, since the editor's sheet then lacks it.
 - The browser test starts its own Plone through a plone.app.testing layer and
   runs with `invoke e2e`. It no longer needs a running site.
 - The editor half is linted: `pnpm lint` fails on literal JSX text and on a
