@@ -88,11 +88,19 @@ function successorOf(link: HTMLAnchorElement, block: string, root: HTMLElement) 
   };
 }
 
+/**
+ * The filters, else the results of a listing without any. The results are
+ * swapped themselves, so the fallback looks them up again after the swap.
+ */
+const rootOf = (document: Document, block: string) =>
+  document.getElementById(`listing-${block}`) ??
+  document.getElementById(`listing-${block}-results`);
+
 /** The swap removes the link a keyboard user is on. */
 function keepFocusAcrossSwap(link: HTMLAnchorElement, owner: HTMLElement) {
   const document = link.ownerDocument;
   const block = owner.dataset.listingBlock!;
-  const root = document.getElementById(`listing-${block}`);
+  const root = rootOf(document, block);
   if (!root?.parentElement) return;
   const find = successorOf(link, block, root);
   focusWatcher?.disconnect();
@@ -103,10 +111,12 @@ function keepFocusAcrossSwap(link: HTMLAnchorElement, owner: HTMLElement) {
     const next = find();
     if (next) {
       next.focus({ preventScroll: true });
-    } else {
-      root.tabIndex = -1;
-      root.focus({ preventScroll: true });
+      return;
     }
+    const fallback = rootOf(document, block);
+    if (!fallback) return;
+    fallback.tabIndex = -1;
+    fallback.focus({ preventScroll: true });
   });
   focusWatcher.observe(root.parentElement, { childList: true, subtree: true });
 }

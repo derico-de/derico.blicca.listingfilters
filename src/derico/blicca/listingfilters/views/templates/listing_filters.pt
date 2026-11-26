@@ -8,11 +8,6 @@
      tal:attributes="id view/anchor;
                      data-listing-block python: view.block_id or None">
 
-  <script type="module"
-          tal:define="live_search_url view/live_search_url"
-          tal:condition="live_search_url"
-          tal:attributes="src live_search_url"></script>
-
   <tal:group tal:repeat="group view/groups">
     <form role="search"
           method="get"

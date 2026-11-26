@@ -235,6 +235,34 @@ describe('the keyboard focus', () => {
     expect(document.activeElement).toBe(document.getElementById('listing-a'));
   });
 
+  describe('in a listing without filters', () => {
+    beforeEach(() => {
+      document.getElementById('listing-a')!.remove();
+    });
+
+    const turnPage = async (html: string) => {
+      const next = document.querySelector<HTMLElement>('a[rel=next]')!;
+      next.focus();
+      click(next);
+      swap('listing-a-results', html);
+      await settled();
+    };
+
+    it('stays on the pager', async () => {
+      await turnPage(
+        `<div id="listing-a-results" data-listing-block="a">
+          <nav class="listing-pager"><a class="pat-inject" rel="next" href="#">Next</a></nav>
+        </div>`,
+      );
+      expect(document.activeElement).toBe(document.querySelector('a[rel=next]'));
+    });
+
+    it('falls back to the new results when the pager is gone', async () => {
+      await turnPage('<div id="listing-a-results" data-listing-block="a"></div>');
+      expect(document.activeElement).toBe(document.getElementById('listing-a-results'));
+    });
+  });
+
   it('leaves it where a visitor moved it meanwhile', async () => {
     option('press').focus();
     click(option('press'));

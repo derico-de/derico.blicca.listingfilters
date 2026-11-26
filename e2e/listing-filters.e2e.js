@@ -19,6 +19,8 @@
  *  7. The listing without filters on the same page is left alone.
  *  8. A result image takes its box before it has loaded, with no background,
  *     and keeps it once loaded, on the page's first load and after a swap.
+ *  9. A listing with results per page and no filters gets the pager, which
+ *     turns its pages in place and keeps the keyboard on it.
  *
  * Run through tests/test_e2e.py (`invoke e2e`): the harness serves a throwaway
  * Plone with this add-on and sets AURORA_E2E_BASE, AURORA_E2E_USER and
@@ -35,6 +37,7 @@ const ELSEWHERE_ID = 'listingfilters-e2e-elsewhere';
 const PAGE_ID = 'page';
 const BLOCK_ID = 'filtered';
 const SECOND_ID = 'second';
+const PAGED_ID = 'paged';
 const RED = 'e2e-red';
 const BLUE = 'e2e-blue';
 const GREEN = 'e2e-green';
@@ -119,6 +122,7 @@ async function buildFixture() {
           { type: 'title', children: [{ text: 'Listing filters e2e page' }] },
           listingBlock(BLOCK_ID, 'Filtered', {}),
           listingBlock('plain', 'Plain'),
+          { ...listingBlock(PAGED_ID, 'Paged', {}), batchSize: 2 },
         ],
       },
     },
@@ -332,7 +336,8 @@ const underline = (link) => link.evaluate((node) => getComputedStyle(node).textD
 
 async function visit(page) {
   const filtered = page.locator('.listing', { has: page.locator('.listing-filters') });
-  const plain = page.locator('.listing', { hasNot: page.locator('.listing-filters') });
+  // The core block's listing: neither filters nor a results per page.
+  const plain = page.locator('.listing', { hasNot: page.locator('.listing-filters, .listing-results') });
   const options = filtered.locator('.listing-filter-options a');
   const url = `${BASE}/${FOLDER_ID}/${PAGE_ID}`;
   // pat-inject swaps the results region last.
@@ -540,6 +545,29 @@ async function visitTwoListings(page) {
   expectEqual(await shownTitles(second), ['Alpha'], 'the second listing is narrowed too');
 }
 
+/* Results per page alone: the pager, and no filters. */
+async function visitPagedWithoutFilters(page) {
+  const paged = page.locator(`.listing:has(#listing-${PAGED_ID}-results)`);
+  await page.goto(`${BASE}/${FOLDER_ID}/${PAGE_ID}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.jQuery?.(document.querySelector('a.pat-inject')).data('pat-inject'));
+  await page.evaluate(() => { window.listingFiltersSameDocument = true; });
+  expectEqual(await paged.locator('.listing-filters').count(), 0, 'results per page alone brings no filters');
+  expectEqual(await shownTitles(paged), ['Alpha', 'Beta'], 'results per page pages a listing without filters');
+
+  const results = await paged.locator('.listing-results').elementHandle();
+  await paged.locator('.listing-pager a[rel=next]').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction((element) => !element.isConnected, results, { timeout: 8000 });
+  expectEqual(await shownTitles(paged), ['Gamma'], 'its pager shows the next page');
+  expectEqual(new URL(page.url()).searchParams.get(`${PAGED_ID}.b_start`), '2', 'its page is in the URL');
+  expectEqual(await page.evaluate(() => window.listingFiltersSameDocument), true, 'its pager does not load the page');
+  await until(
+    () => page.evaluate((id) => Boolean(document.activeElement?.closest(`#listing-${id}-results .listing-pager`)), PAGED_ID),
+    true,
+    'the keyboard stays on its pager',
+  );
+}
+
 async function addSecondFilteredListing() {
   const path = `/${FOLDER_ID}/${PAGE_ID}`;
   const { blocks } = (await api('GET', path)).body;
@@ -559,6 +587,7 @@ run(
     await setUpFiltersInTheEditor(first);
     await visit(await newPage());
     await visitWithSlowImages(await newPage());
+    await visitPagedWithoutFilters(await newPage());
     await addSecondFilteredListing();
     await visitTwoListings(await newPage());
   },
