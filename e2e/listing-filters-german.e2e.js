@@ -13,7 +13,7 @@
  * Run through tests/test_e2e.py (`invoke e2e -s listing-filters-german`).
  */
 const { api, BASE, login, newContext, remove, run } = require('@blicca/aurora-e2e/smoke-helpers');
-const { createFolder, createPage, expectEqual, injectReady, listingBlock, PUBLIC_ITEMS, swapOrLoad, until } = require('./support');
+const { createFolder, createPage, expectEqual, injectReady, listingBlock, pagerText, PUBLIC_ITEMS, swapOrLoad, until } = require('./support');
 
 const VIEWPORT = { viewport: { width: 1400, height: 1000 }, locale: 'de-DE' };
 const FOLDER = 'listingfilters-e2e-german';
@@ -123,7 +123,6 @@ async function visitor(page) {
   await page.goto(`${BASE}/${FOLDER}/${PAGE}`, { waitUntil: 'load' });
   await injectReady(page);
   const listing = page.locator('.listing', { has: page.locator('.listing-filters') });
-  const pagerText = () => listing.locator('.listing-pager span').textContent().then((text) => text.replace(/\s+/g, ' ').trim());
   expectEqual(await listing.locator('.listing-filters').getAttribute('aria-label'), 'Ergebnisse filtern', 'the filters group is German');
   expectEqual(
     [
@@ -135,13 +134,13 @@ async function visitor(page) {
   );
   expectEqual(await listing.locator('.listing-pager').getAttribute('aria-label'), 'Ergebnisseiten', 'the pages are German');
   expectEqual(
-    [await pagerText(), (await listing.locator('.listing-pager a[rel=next]').textContent()).trim()],
+    [await pagerText(listing), (await listing.locator('.listing-pager a[rel=next]').textContent()).trim()],
     ['Seite 1 von 3', 'Weiter'],
     'the pager is German',
   );
   await swapOrLoad(page, listing, () => listing.locator('.listing-pager a[rel=next]').click());
   expectEqual(
-    [await pagerText(), (await listing.locator('.listing-pager a[rel=prev]').textContent()).trim()],
+    [await pagerText(listing), (await listing.locator('.listing-pager a[rel=prev]').textContent()).trim()],
     ['Seite 2 von 3', 'Zurück'],
     'the swapped pager is German too',
   );

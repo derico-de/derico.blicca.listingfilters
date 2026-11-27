@@ -3,7 +3,10 @@
  * cell; listing-filters.e2e.js adds filters from scratch.
  *
  *  1. The sidebar shows the stored filters, headed by number and property,
- *     with the allowed values in their order, and the canvas offers them.
+ *     with the allowed values in their order, and the canvas offers them. A
+ *     filter's property offers the text search and the indexes with values
+ *     that no other filter uses, never a disabled index or a criterion such
+ *     as show_inactive.
  *  2. An allowed value moves up or is removed, and the canvas follows; the
  *     first value cannot move further up.
  *  3. A filter moves up, and the canvas shows the filters in the new order;
@@ -14,13 +17,14 @@
  *     the text search, the canvas searches.
  *  6. A filter is removed, and the canvas drops it.
  *  7. A listing with results per page and no filters pages on the canvas.
- *  8. Saved, the rearranged filters are stored, and nothing the canvas
+ *  8. A card variation shows its images on the canvas, also once narrowed.
+ *  9. Saved, the rearranged filters are stored, and nothing the canvas
  *     previewed is.
  *
  * Run through tests/test_e2e.py (`invoke e2e -s listing-filters-editor`).
  */
 const { api, BASE, login, remove, run } = require('@blicca/aurora-e2e/smoke-helpers');
-const { ALL, createFolder, createPage, expectEqual, listingBlock, PUBLIC_ITEMS, shownTitles, until } = require('./support');
+const { ALL, createFolder, createPage, expectEqual, listingBlock, pagerText, PUBLIC_ITEMS, shownTitles, until } = require('./support');
 
 const VIEWPORT = { viewport: { width: 1400, height: 1000 } };
 const FOLDER = 'listingfilters-e2e-editor';
@@ -36,6 +40,7 @@ async function buildFixture() {
       ],
     }),
     listingBlock('paged', FOLDER, { batchSize: 2 }),
+    listingBlock('cards', FOLDER, { variation: 'grid', filters: [{ field: 'Subject', title: '', allowList: [] }] }),
   ]);
 }
 
@@ -75,6 +80,19 @@ async function rearrange(page) {
   await expectShown(
     { headings: ['1. Tag', '2. Type'], allowed: ['red', 'green', 'blue'], labels: ['Tag', 'Type'], options: ['red', 'green', 'blue'] },
     'the sidebar and the canvas show the stored filters',
+  );
+  const properties = (number) =>
+    widget
+      .getByRole('combobox', { name: `Filter ${number} property` })
+      .locator('option')
+      .evaluateAll((options) => options.map((option) => option.value).filter(Boolean));
+  expectEqual(
+    [await properties(1), await properties(2)],
+    [
+      ['Creator', 'Subject', 'review_state', 'SearchableText'],
+      ['Creator', 'portal_type', 'review_state', 'SearchableText'],
+    ],
+    'a filter offers the text search and the indexes with values the other filters leave',
   );
 
   expectEqual(await widget.getByRole('button', { name: 'Move red up' }).isDisabled(), true, 'the first value cannot move up');
@@ -138,13 +156,25 @@ async function previewTwoFilters(page, block) {
 
 async function pagedWithoutFilters(page) {
   const { block } = await openFilters(page, 'paged');
-  const pager = () => block.locator('.listing-pager span').textContent().then((text) => text.replace(/\s+/g, ' ').trim());
   await until(() => shownTitles(block), ['Alpha', 'Beta'], 'results per page alone pages the canvas');
-  expectEqual(await pager(), 'Page 1 of 3', 'the canvas shows the pager');
+  expectEqual(await pagerText(block), 'Page 1 of 3', 'the canvas shows the pager');
   await block.locator('.listing-pager a[rel=next]').click();
   await until(() => shownTitles(block), ['Delta', 'Epsilon'], 'the canvas pager turns the page');
   await block.locator('.listing-pager a[rel=prev]').click();
   await until(() => shownTitles(block), ['Alpha', 'Beta'], 'and back');
+}
+
+async function cardsOnCanvas(page) {
+  const block = canvasBlock(page, 'cards');
+  await block.locator('.listing-items').waitFor({ timeout: 15000 });
+  const images = () =>
+    block.locator('.listing-items article').evaluateAll((articles) =>
+      articles.filter((article) => article.querySelector('img')).map((article) => article.querySelector(':is(h2, h3, h4)').textContent.trim()),
+    );
+  await until(images, ['Gamma'], 'a card variation shows its image on the canvas');
+  await block.locator('[data-listing-filter="Subject"] a[data-listing-value="green"]').click();
+  await until(() => shownTitles(block), ['Epsilon', 'Gamma'], 'the cards narrow on the canvas');
+  await until(images, ['Gamma'], 'and keep their image');
 }
 
 async function save(page) {
@@ -162,8 +192,8 @@ async function save(page) {
     'the rearranged filters are stored',
   );
   expectEqual(
-    [stored.edit.filtersPreview, stored.paged.filtersPreview, stored.paged.filters],
-    [undefined, undefined, undefined],
+    [stored.edit.filtersPreview, stored.paged.filtersPreview, stored.paged.filters, stored.cards.filtersPreview],
+    [undefined, undefined, undefined, undefined],
     'nothing the canvas previewed is stored',
   );
 }
@@ -177,6 +207,7 @@ run(
     await page.waitForSelector('[data-slate-editor]', { timeout: 90000 });
     await rearrange(page);
     await pagedWithoutFilters(page);
+    await cardsOnCanvas(page);
     await save(page);
   },
   { cleanup, context: VIEWPORT },

@@ -42,6 +42,12 @@ async function until(read, expected, what, timeout = 8000) {
   expectEqual(actual, expected, what);
 }
 
+/* The pager's "Page X of Y", or null without a pager. */
+async function pagerText(listing) {
+  const pager = listing.locator('.listing-pager span');
+  return (await pager.count()) ? (await pager.textContent()).replace(/\s+/g, ' ').trim() : null;
+}
+
 const shownTitles = async (listing) =>
   (await listing.locator('.listing-items :is(h2, h3, h4)').allTextContents()).map((title) => title.trim());
 
@@ -129,6 +135,7 @@ module.exports = {
   IMAGE,
   injectReady,
   listingBlock,
+  pagerText,
   PUBLIC_ITEMS,
   shownTitles,
   swapOrLoad,

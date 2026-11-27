@@ -234,10 +234,10 @@ pnpm build
 configuration under every visitor interaction, with the page script and
 without JavaScript, the sidebar and the canvas preview in the editor, and both
 in German. `e2e/README.md` lists the scripts and the coverage matrix, which
-names the browser step for each option; coverage stays at 100%. The test starts its own Plone through a
-plone.app.testing layer (`E2E_TESTING` in `testing.py`, on
-plone.blicca.auroraeditor's browser layer) and builds and removes its fixture
-there. It never talks to a running instance.
+names the browser step for each option; coverage stays at 100%. The test
+starts its own Plone through a plone.app.testing layer (`E2E_TESTING` in
+`testing.py`, on plone.blicca.auroraeditor's browser layer) and builds and
+removes its fixture there. It never talks to a running instance.
 
 ```bash
 uv run --frozen --extra test invoke e2e

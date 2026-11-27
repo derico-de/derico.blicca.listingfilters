@@ -5,28 +5,34 @@
  *     filters or a usable results per page, the pager by results per page or
  *     the query's batch size, filter titles from staff or the querystring,
  *     options by allow list or alphabetically, vocabulary titles.
- *  2. Staff see private results and their tag values, a visitor never does,
- *     not even by crafting the URL.
- *  3. The journeys: each picks, unpicks, widens, narrows, searches, pages and
- *     resets a listing, once with the page script, where pat-inject swaps the
- *     listing in place, and once without JavaScript, where every link and
- *     the search load the page. After every step the listing's results,
- *     options, selection, pager and URL are what the step promises, the
- *     other listings are left alone and a parameter of another page survives.
- *  4. A crafted or out-of-range start, and a selection outside the allow
- *     list, show a sane page.
+ *     A repeated property is offered once. Step 1 shows a visitor no private
+ *     result and no private tag.
+ *  2. Staff see private results and their tag values.
+ *  3. The journeys: each picks, unpicks, widens, narrows, searches by Enter
+ *     or by the button, pages, resets and goes Back in a listing, once with
+ *     the page script, where pat-inject swaps the listing in place, and once
+ *     without JavaScript, where every link and the search load the page.
+ *     After every step the listing's results, options, selection, pager and
+ *     URL are what the step promises, the other listings are left alone and
+ *     a parameter of another page survives.
+ *  4. A crafted or out-of-range start, a selection outside the allow list
+ *     and a selection of a private tag show a sane page.
  *  5. The live search waits for the third letter, sends one request per
  *     pause, holds a term while the last one is in flight, waits for an IME
- *     composition to end, and restores the results when emptied.
+ *     composition to end, and restores the results when emptied. Within a
+ *     selection on a later page, it keeps the selection and every other
+ *     listing's state, and returns to the first page.
  *  6. The keyboard stays on the pager link it chose, falls back to the
- *     remaining pager link on the last page, and to the filters after reset.
+ *     remaining pager link on the last page, with and without filters, and
+ *     moves to the filters after reset.
  *  7. A modified click opens the selection elsewhere and leaves the page.
- *  8. One listing's search keeps another's selection, and a link pat-inject
- *     read before another listing moved on loads the page with both.
+ *  8. One listing's search keeps another's selection. An option, pager or
+ *     reset link that pat-inject read before another listing moved on loads
+ *     the page with every listing's state.
  *  9. Each variation links its results, an image to its view, and shows the
  *     images of a card variation, also after a swap.
  *
- * Run through tests/test_e2e.py (`invoke e2e -s listing-filters-matrix.e2e.js`).
+ * Run through tests/test_e2e.py (`invoke e2e -s listing-filters-matrix`).
  */
 const { BASE, login, newContext, remove, run } = require('@blicca/aurora-e2e/smoke-helpers');
 const {
@@ -37,6 +43,7 @@ const {
   IMAGE,
   injectReady,
   listingBlock,
+  pagerText,
   PUBLIC_ITEMS,
   shownTitles,
   swapOrLoad,
@@ -59,6 +66,7 @@ const TYPES = ['Event', 'News Item', 'Page'];
 
 const SUBJECT = { field: 'Subject' };
 const UNUSABLE = { field: 'no_such_column' };
+const SAME_DOCUMENT = () => window.listingFiltersSameDocument;
 
 /* The configurations: block settings, and what a visitor first sees. */
 const LISTINGS = {
@@ -102,6 +110,11 @@ const LISTINGS = {
     first: { titles: ['Alpha', 'Beta', 'Delta'], pager: 'Page 1 of 2', kind: 'filters' },
   },
   junk: { block: { filters: [SUBJECT], batchSize: 'junk' }, first: { titles: ALL, pager: null, kind: 'filters' } },
+  negative: { block: { filters: [SUBJECT], batchSize: -1 }, first: { titles: ALL, pager: null, kind: 'filters' } },
+  twice: {
+    block: { filters: [SUBJECT, { field: 'Subject', title: 'Again' }] },
+    first: { labels: ['Tag'], options: { Subject: TAGS }, kind: 'filters' },
+  },
   capped: {
     block: { filters: [SUBJECT], batchSize: 2, querystring: { limit: 3 } },
     first: { titles: ['Alpha', 'Beta'], pager: 'Page 1 of 2', options: { Subject: ['blue', 'red'] }, kind: 'filters' },
@@ -111,18 +124,21 @@ const LISTINGS = {
 const pick = (field, value) => ({ act: 'pick', field, value });
 const turn = (rel) => ({ act: 'turn', rel });
 const search = (term) => ({ act: 'search', term });
+const submit = (term) => ({ act: 'submit', term });
 const reset = { act: 'reset' };
+const back = { act: 'back' };
 
 /* What each step leaves; a key left out is not checked at that step. */
 const JOURNEYS = [
   {
     listing: 'one',
-    what: 'one filter: pick, widen, unpick, reset',
+    what: 'one filter: pick, widen, unpick, reset, Back',
     steps: [
       [pick('Subject', 'red'), { titles: ['Alpha', 'Beta'], options: { Subject: TAGS }, selected: { Subject: ['red'] }, params: { Subject: ['red'] }, reset: true }],
       [pick('Subject', 'blue'), { titles: ['Alpha', 'Beta', 'Delta'], selected: { Subject: ['blue', 'red'] }, params: { Subject: ['blue', 'red'] } }],
       [pick('Subject', 'red'), { titles: ['Alpha', 'Delta'], selected: { Subject: ['blue'] }, params: { Subject: ['blue'] } }],
       [reset, { titles: ALL, selected: { Subject: [] }, params: {}, reset: false }],
+      [back, { titles: ['Alpha', 'Delta'], selected: { Subject: ['blue'] }, params: { Subject: ['blue'] }, reset: true }],
     ],
   },
   {
@@ -145,9 +161,9 @@ const JOURNEYS = [
   },
   {
     listing: 'search',
-    what: 'the search alone: find, echo, an unparseable term, reset',
+    what: 'the search alone: find by the button, echo, an unparseable term, reset',
     steps: [
-      [search('needle'), { titles: ['Gamma'], term: 'needle', params: { SearchableText: ['needle'] }, reset: true }],
+      [submit('needle'), { titles: ['Gamma'], term: 'needle', params: { SearchableText: ['needle'] }, reset: true }],
       [search('"><b>x</b>'), { titles: [], empty: true, term: '"><b>x</b>', markup: 0 }],
       [search('(x'), { empty: true, term: '(x' }],
       [reset, { titles: ALL, term: '', params: {}, reset: false }],
@@ -199,7 +215,7 @@ const JOURNEYS = [
     listing: 'capped',
     what: 'the maximum caps the whole listing',
     steps: [
-      [turn('next'), { titles: ['Delta'], pager: 'Page 2 of 2' }],
+      [turn('next'), { titles: ['Delta'], pager: 'Page 2 of 2', rels: ['prev'] }],
       [pick('Subject', 'red'), { titles: ['Alpha', 'Beta'], pager: null, options: { Subject: ['blue', 'red'] } }],
     ],
   },
@@ -263,10 +279,7 @@ async function stateOf(page, id, expected) {
         state[key][field] = (await links.allTextContents()).map((text) => text.trim());
       }
     }
-    if (key === 'pager') {
-      const pager = listing.locator('.listing-pager span');
-      state.pager = (await pager.count()) ? (await pager.textContent()).replace(/\s+/g, ' ').trim() : null;
-    }
+    if (key === 'pager') state.pager = await pagerText(listing);
     if (key === 'rels') state.rels = await listing.locator('.listing-pager a').evaluateAll((links) => links.map((link) => link.rel));
     if (key === 'reset') state.reset = await listing.locator('.listing-filters-reset').isVisible();
     if (key === 'term') state.term = await listing.locator('.listing-filters-search input[type=search]').inputValue();
@@ -314,6 +327,17 @@ async function act(page, listing, step, script) {
     const field = listing.locator('.listing-filters-search input[type=search]');
     await field.fill(step.term);
     await swapOrLoad(page, listing, () => field.press('Enter'), { script });
+  } else if (step.act === 'submit') {
+    const field = listing.locator('.listing-filters-search input[type=search]');
+    // Typing would start the live search, which then races the button.
+    if (script) await field.evaluate((node, term) => { node.value = term; }, step.term);
+    else await field.fill(step.term);
+    await swapOrLoad(page, listing, () => listing.locator('.listing-filters-search button').click(), { script });
+  } else if (step.act === 'back') {
+    // pat-inject loads the page on Back, as the browser does without JavaScript.
+    await page.goBack();
+    if (script) await page.waitForFunction(() => !window.listingFiltersSameDocument);
+    await page.waitForLoadState('load');
   }
 }
 
@@ -332,6 +356,7 @@ async function walk(page, journey, script) {
   const others = await othersOf(page, journey.listing);
   for (const [index, [step, expected]] of journey.steps.entries()) {
     const what = `${journey.what}, ${mode}, step ${index + 1} (${step.act} ${step.value ?? step.rel ?? step.term ?? ''})`;
+    if (script && step === back) expectEqual(await page.evaluate(SAME_DOCUMENT), true, `${what}: nothing loaded the page before`);
     await act(page, listing, step, script);
     const promised = expected.params ? { ...expected, params: byName(expected.params) } : expected;
     expectEqual(await stateOf(page, journey.listing, expected), promised, what);
@@ -339,8 +364,8 @@ async function walk(page, journey, script) {
     expectEqual(await othersOf(page, journey.listing), others, `${what}: the other listings are left alone`);
     if (script) expectEqual(await cacheBusted(listing), 0, `${what}: no link carries the cache buster`);
   }
-  if (script) {
-    expectEqual(await page.evaluate(() => window.listingFiltersSameDocument), true, `${journey.what}: nothing loaded the page`);
+  if (script && !journey.steps.some(([step]) => step === back)) {
+    expectEqual(await page.evaluate(SAME_DOCUMENT), true, `${journey.what}: nothing loaded the page`);
   }
 }
 
@@ -425,6 +450,25 @@ async function liveSearch(page) {
   await until(() => shownTitles(listing), ['Gamma'], 'the composed term is searched once it ends');
 }
 
+async function liveSearchKeepsState(page) {
+  const both = listingOf(page, 'both');
+  const one = listingOf(page, 'one');
+  await page.goto(`${pageUrl()}?both.Subject=green&both.Subject=red&both.b_start=2`, { waitUntil: 'load' });
+  await injectReady(page);
+  // Another listing moves on after the page loaded: the search form must send its new state.
+  await swapOrLoad(page, one, () => optionLink(one, 'Subject', 'blue').click());
+  const field = both.locator('.listing-filters-search input[type=search]');
+  await field.click();
+  await swapOrLoad(page, both, () => field.pressSequentially('needle', { delay: 40 }));
+  const expected = { titles: ['Gamma'], pager: null, params: { SearchableText: ['needle'], Subject: ['green', 'red'] } };
+  await until(() => stateOf(page, 'both', expected), { ...expected, params: byName(expected.params) }, 'a live search keeps the selection and returns to page 1');
+  expectEqual(
+    [new URL(page.url()).searchParams.getAll('one.Subject'), await shownTitles(one)],
+    [['blue'], ['Alpha', 'Delta']],
+    "a live search keeps the state another listing reached after the page loaded",
+  );
+}
+
 /* An IME composition: Chromium's own through CDP, events in other browsers. */
 async function composition(page, field) {
   if (page.context().browser()?.browserType().name() === 'chromium') {
@@ -458,14 +502,25 @@ const focused = (page) =>
   });
 
 async function keyboard(page) {
+  const rel = () => focused(page).then(({ rel }) => rel);
+  const paged = listingOf(page, 'paged');
+  await page.goto(pageUrl(), { waitUntil: 'load' });
+  await injectReady(page);
+  await paged.locator('.listing-pager a[rel=next]').focus();
+  await swapOrLoad(page, paged, () => page.keyboard.press('Enter'));
+  await until(rel, 'next', 'without filters the keyboard stays on next');
+  await swapOrLoad(page, paged, () => page.keyboard.press('Enter'));
+  await until(rel, 'prev', 'without filters, on the last page it moves to previous');
+
+  // Fresh, as the swaps above left the other listings' links stale.
   const listing = listingOf(page, 'both');
   await page.goto(pageUrl(), { waitUntil: 'load' });
   await injectReady(page);
   await listing.locator('.listing-pager a[rel=next]').focus();
   await swapOrLoad(page, listing, () => page.keyboard.press('Enter'));
-  await until(() => focused(page).then(({ rel }) => rel), 'next', 'the keyboard stays on next');
+  await until(rel, 'next', 'the keyboard stays on next');
   await swapOrLoad(page, listing, () => page.keyboard.press('Enter'));
-  await until(() => focused(page).then(({ rel }) => rel), 'prev', 'on the last page it moves to previous');
+  await until(rel, 'prev', 'on the last page it moves to previous');
   await optionLink(listing, 'Subject', 'red').focus();
   await swapOrLoad(page, listing, () => page.keyboard.press('Enter'));
   await until(() => focused(page).then(({ text }) => text), 'red', 'the keyboard stays on the option');
@@ -523,6 +578,26 @@ async function severalListings(page) {
     [['Alpha', 'Beta'], ['Gamma'], ['Alpha', 'Delta']],
     'each listing shows its own state',
   );
+
+  // A stale pager link, then a stale reset link.
+  const paged = listingOf(page, 'paged');
+  const stale = async (link, expected, what) => {
+    await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), link.click()]);
+    params = new URL(page.url()).searchParams;
+    expectEqual(
+      [params.getAll('one.Subject'), params.get('search.SearchableText'), params.getAll('several.Subject'), params.get('paged.b_start')],
+      expected,
+      what,
+    );
+    await injectReady(page);
+  };
+  await injectReady(page);
+  await swapOrLoad(page, one, () => optionLink(one, 'Subject', 'red').click());
+  await stale(paged.locator('.listing-pager a[rel=next]'), [[], 'needle', ['blue'], '2'], "a stale pager link loads the page with every listing's state");
+  expectEqual(await shownTitles(paged), ['Delta', 'Epsilon'], 'and turns its page');
+  await swapOrLoad(page, one, () => optionLink(one, 'Subject', 'red').click());
+  await stale(several.locator('.listing-filters-reset'), [['red'], 'needle', [], '2'], "a stale reset link loads the page with every other listing's state");
+  expectEqual(await shownTitles(several), ALL, 'and resets its listing');
 }
 
 async function variations(page) {
@@ -585,6 +660,7 @@ run(
       await walk(noScript, journey, false);
     }
     await liveSearch(await newPage());
+    await liveSearchKeepsState(await newPage());
     await keyboard(await newPage());
     await modifiedClick(await newPage());
     await severalListings(await newPage());

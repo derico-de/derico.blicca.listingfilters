@@ -27,7 +27,7 @@
  * AURORA_E2E_PASSWORD. AURORA_E2E_ARTIFACTS names a directory for screenshots.
  */
 const { api, BASE, login, newContext, remove, run } = require('@blicca/aurora-e2e/smoke-helpers');
-const { expectEqual, shownTitles, until } = require('./support');
+const { expectEqual, IMAGE, listingBlock, shownTitles, until } = require('./support');
 
 const VIEWPORT = { viewport: { width: 1400, height: 1000 } };
 const PAGE_TYPE = 'Article';
@@ -44,14 +44,6 @@ const BLUE = 'e2e-blue';
 const GREEN = 'e2e-green';
 const ELSEWHERE_TAG = 'e2e-elsewhere';
 
-// A transparent pixel: a background behind it would show.
-const IMAGE = {
-  data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-  encoding: 'base64',
-  filename: 'pixel.png',
-  'content-type': 'image/png',
-};
-
 const ITEMS = [
   { id: 'alpha', title: 'Alpha', subjects: [RED, BLUE], description: 'First' },
   { id: 'beta', title: 'Beta', subjects: [RED], description: 'Second' },
@@ -64,22 +56,7 @@ async function cleanup() {
   await remove(ELSEWHERE_ID);
 }
 
-const listingBlock = (id, headline, paging = { b_size: 2 }) => ({
-  type: 'ploneBlock',
-  '@type': 'listing',
-  id,
-  headline,
-  variation: 'summary',
-  querystring: {
-    ...paging,
-    sort_on: 'sortable_title',
-    query: [
-      { i: 'path', o: 'plone.app.querystring.operation.string.absolutePath', v: `/${FOLDER_ID}::1` },
-      { i: 'portal_type', o: 'plone.app.querystring.operation.selection.any', v: ['News Item'] },
-    ],
-  },
-  children: [{ text: '' }],
-});
+const NEWS = ['News Item'];
 
 async function buildFixture() {
   await cleanup();
@@ -100,9 +77,9 @@ async function buildFixture() {
         '@type': '__somersault__',
         value: [
           { type: 'title', children: [{ text: 'Listing filters e2e page' }] },
-          listingBlock(BLOCK_ID, 'Filtered', {}),
-          listingBlock('plain', 'Plain'),
-          { ...listingBlock(PAGED_ID, 'Paged', {}), batchSize: 2 },
+          listingBlock(BLOCK_ID, FOLDER_ID, { headline: 'Filtered', types: NEWS }),
+          listingBlock('plain', FOLDER_ID, { headline: 'Plain', types: NEWS, querystring: { b_size: 2 } }),
+          listingBlock(PAGED_ID, FOLDER_ID, { headline: 'Paged', types: NEWS, batchSize: 2 }),
         ],
       },
     },
@@ -554,7 +531,7 @@ async function addSecondFilteredListing() {
   const filters = [{ field: 'Subject', title: '', allowList: [] }];
   const value = [
     ...blocks.__somersault__.value.map(({ items: _derived, ...node }) => node),
-    { ...listingBlock(SECOND_ID, 'Second'), filters },
+    listingBlock(SECOND_ID, FOLDER_ID, { headline: 'Second', types: NEWS, querystring: { b_size: 2 }, filters }),
   ];
   await api('PATCH', path, { blocks: { ...blocks, __somersault__: { ...blocks.__somersault__, value } } });
 }
