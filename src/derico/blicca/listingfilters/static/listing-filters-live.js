@@ -74,10 +74,11 @@ function successorOf(link, block, root) {
     return rel ? pager?.querySelector(`.listing-pager a[rel=${rel}]`) ?? pager?.querySelector(".listing-pager a") : null;
   };
 }
+const rootOf = (document2, block) => document2.getElementById(`listing-${block}`) ?? document2.getElementById(`listing-${block}-results`);
 function keepFocusAcrossSwap(link, owner) {
   const document2 = link.ownerDocument;
   const block = owner.dataset.listingBlock;
-  const root = document2.getElementById(`listing-${block}`);
+  const root = rootOf(document2, block);
   if (!root?.parentElement) return;
   const find = successorOf(link, block, root);
   focusWatcher?.disconnect();
@@ -88,10 +89,12 @@ function keepFocusAcrossSwap(link, owner) {
     const next = find();
     if (next) {
       next.focus({ preventScroll: true });
-    } else {
-      root.tabIndex = -1;
-      root.focus({ preventScroll: true });
+      return;
     }
+    const fallback = rootOf(document2, block);
+    if (!fallback) return;
+    fallback.tabIndex = -1;
+    fallback.focus({ preventScroll: true });
   });
   focusWatcher.observe(root.parentElement, { childList: true, subtree: true });
 }

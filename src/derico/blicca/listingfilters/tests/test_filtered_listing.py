@@ -432,8 +432,39 @@ class TestBatchSize(ListingCase):
         assert self.titles(block) == ["Cooking page", "Plone news"]
         assert self.pages(block) == "Page 1 of 2"
 
-    def test_a_listing_without_filters_ignores_it(self):
-        assert len(self.titles(self.paged(size=1))) == 4
+    def test_a_listing_without_filters_pages_by_it(self):
+        block = self.paged(size=2)
+        assert self.titles(block) == ["Cooking page", "Plone news"]
+        assert self.pages(block) == "Page 1 of 2"
+        assert not block.xpath('.//*[contains(@class, "listing-filters")]')
+
+    def test_a_listing_without_filters_turns_the_page(self):
+        self.pick(b_start="2")
+        assert self.titles(self.paged(size=2)) == ["Plone talk", "Secret page"]
+
+    def test_without_filters_the_pager_swaps_only_the_results(self):
+        (link,) = self.paged(size=2).xpath('.//nav[contains(@class, "listing-pager")]//a')
+        assert link.get("href") == (
+            "http://nohost/plone/page?block-1.b_start=2#listing-block-1-results"
+        )
+        assert link.get("data-pat-inject") == (
+            "source: #listing-block-1-results::element;"
+            " target: #listing-block-1-results::element; history: record;"
+            " scroll: #listing-block-1-results"
+        )
+
+    def test_without_filters_the_page_script_is_linked(self):
+        (script,) = self.paged(size=2).xpath(".//script")
+        assert script.get("src").endswith(
+            "/++plone++derico.blicca.listingfilters/listing-filters-live.js"
+        )
+
+    @pytest.mark.parametrize("size", [None, "", 0, "junk", -1])
+    def test_without_filters_or_a_usable_one_the_core_block_renders(self, size):
+        block = self.paged(size=size, b_size=1)
+        assert self.titles(block) == ["Cooking page"]
+        assert not block.xpath('.//*[contains(@class, "listing-pager")]')
+        assert not block.xpath('.//*[@id="listing-block-1-results"]')
 
 
 class TestCache(ListingCase):
@@ -586,6 +617,12 @@ class TestEditorPreview(ListingCase):
         assert self.titles(block) == ["Plone talk", "Secret page"]
         (link,) = block.xpath('.//nav[contains(@class, "listing-pager")]//a')
         assert link.get("data-listing-start") == "0"
+
+    def test_the_preview_state_turns_the_page_without_filters(self):
+        data = {**listing(), "batchSize": 2, "filtersPreview": {"b_start": 2}}
+        block = self.render(data, block_id="")
+        assert self.titles(block) == ["Plone talk", "Secret page"]
+        assert not block.xpath(".//script")
 
     def test_a_selected_preview_offers_reset(self):
         block = self.preview(SUBJECT_FILTER, state={"Subject": ["python"]})

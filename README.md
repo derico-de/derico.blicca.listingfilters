@@ -81,7 +81,7 @@ Select a Listing block in the editor and open **Filters** in the sidebar.
   3 × 2. Left empty, the listing's own `b_size` applies, otherwise 25. It is
   stored as `batchSize` in the block's data. **Maximum results** still caps the
   whole listing, so a filter or search finds nothing beyond it. A listing with
-  no filters ignores this setting.
+  no filters gets the pager too, which turns its pages in place.
 - The canvas narrows like a public page: options, the search from the third
   letter, the pager and reset all work, and stay in the editor. What you
   narrow it by is not saved.

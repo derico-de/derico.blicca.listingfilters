@@ -127,7 +127,7 @@ def _narrowed(context, request, querystring, allow_lists, chosen, term):
 
 
 class FilteredListingBlockView(ListingBlockView):
-    """A listing with no ``filters`` renders as the core block does."""
+    """A listing with neither ``filters`` nor a ``batchSize`` renders as the core block does."""
 
     filters_template = ViewPageTemplateFile("templates/listing_filters.pt")
     pager_template = ViewPageTemplateFile("templates/listing_pager.pt")
@@ -197,8 +197,21 @@ class FilteredListingBlockView(ListingBlockView):
         )
 
     @cached_property
+    def batch_size(self):
+        """The block's own results per page, or 0 when it has no usable one."""
+        try:
+            return max(int((self.data or {}).get("batchSize")), 0)
+        except (TypeError, ValueError):
+            return 0
+
+    @property
+    def paged(self):
+        """Whether this view renders the results and the pager, not the core block."""
+        return bool(self.filters or self.batch_size)
+
+    @cached_property
     def page_size(self):
-        b_size = (self.data or {}).get("batchSize") or self.querystring.get("b_size")
+        b_size = self.batch_size or self.querystring.get("b_size")
         return result_cap({**self.querystring, "b_size": b_size})
 
     @cached_property
@@ -211,7 +224,7 @@ class FilteredListingBlockView(ListingBlockView):
         return min(sent, max(last, 0))
 
     def summaries(self):
-        if not self.filters:
+        if not self.paged:
             return super().summaries()
         catalog = getToolByName(self.context, "portal_catalog")._catalog
         page = self.narrowed.results[self.start : self.start + self.page_size]
@@ -247,11 +260,16 @@ class FilteredListingBlockView(ListingBlockView):
         if start:
             params.append((self._param("b_start"), start))
         query = f"?{urlencode(params)}" if params else ""
-        return f"{self._base_url}{query}#{self.anchor}"
+        return f"{self._base_url}{query}#{self._landing}"
 
     @property
     def anchor(self):
         return f"listing-{self.block_id}" if self.block_id else None
+
+    @property
+    def _landing(self):
+        """Where a link scrolls to: the filters, or the results of a listing without any."""
+        return self.anchor if self.filters else self._region("results")
 
     def _title_of(self, field):
         title = _field_record(field, "title") or field
@@ -263,6 +281,8 @@ class FilteredListingBlockView(ListingBlockView):
     @cached_property
     def _swapped_regions(self):
         """Never the search field, which a visitor may still be typing in."""
+        if not self.filters:
+            return [self._region("results")]
         regions = [self._region(f"filter-{field}") for field in self.allow_lists]
         if TEXT_FIELD in self.filters:
             regions.append(self._region("state"))
@@ -292,7 +312,8 @@ class FilteredListingBlockView(ListingBlockView):
         return self._inject_config(scroll=True)
 
     @property
-    def live_search_url(self):
+    def page_script_url(self):
+        """The public page's script: the live search, and the focus across a swap."""
         if not self.block_id:
             return None
         portal_url = getToolByName(self.context, "portal_url")()
@@ -361,8 +382,13 @@ class FilteredListingBlockView(ListingBlockView):
 
     @property
     def above_items(self):
-        if not self.filters:
+        if not self.paged:
             return ""
+        script_url = self.page_script_url
+        script = (
+            f'<script type="module" src="{html.escape(script_url)}"></script>' if script_url else ""
+        )
+        filters = self.filters_template() if self.filters else ""
         # Opens what below_items closes: an injection swaps the results and
         # the pager as one, and the core template has no element around them.
         attributes = (
@@ -371,7 +397,7 @@ class FilteredListingBlockView(ListingBlockView):
             if self.block_id
             else ""
         )
-        return f'{self.filters_template()}<div class="listing-results"{attributes}>'
+        return f'{script}{filters}<div class="listing-results"{attributes}>'
 
     @property
     def pager(self):
@@ -398,6 +424,6 @@ class FilteredListingBlockView(ListingBlockView):
 
     @property
     def below_items(self):
-        if not self.filters:
+        if not self.paged:
             return ""
         return f"{self.pager_template() if self.pager else ''}</div>"
