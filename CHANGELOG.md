@@ -16,6 +16,10 @@
   Pre-commit and CI run lint, typecheck and the tests.
 - Head each filter in the sidebar's **Filters** setting with its number and
   property, such as "1. Tag" and "2. Text search", instead of "Filter 1".
+- The browser tests cover every option: each block configuration under each
+  visitor interaction, with the page script and without JavaScript, the
+  rearranging of filters in the sidebar, and the German sidebar and page.
+  `e2e/README.md` maps each option to the step that covers it.
 
 
 ## 1.0.0a2 (2026-11-13)

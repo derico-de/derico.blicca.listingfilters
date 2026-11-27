@@ -26,7 +26,8 @@
  * Plone with this add-on and sets AURORA_E2E_BASE, AURORA_E2E_USER and
  * AURORA_E2E_PASSWORD. AURORA_E2E_ARTIFACTS names a directory for screenshots.
  */
-const { api, BASE, fail, login, newContext, remove, run } = require('@blicca/aurora-e2e/smoke-helpers');
+const { api, BASE, login, newContext, remove, run } = require('@blicca/aurora-e2e/smoke-helpers');
+const { expectEqual, shownTitles, until } = require('./support');
 
 const VIEWPORT = { viewport: { width: 1400, height: 1000 } };
 const PAGE_TYPE = 'Article';
@@ -62,27 +63,6 @@ async function cleanup() {
   await remove(FOLDER_ID);
   await remove(ELSEWHERE_ID);
 }
-
-function expectEqual(actual, expected, what) {
-  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-    fail(`${what}: ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
-  } else {
-    console.log(`ok: ${what}`);
-  }
-}
-
-async function until(read, expected, what, timeout = 8000) {
-  const deadline = Date.now() + timeout;
-  let actual = await read();
-  while (JSON.stringify(actual) !== JSON.stringify(expected) && Date.now() < deadline) {
-    await new Promise((settled) => setTimeout(settled, 50));
-    actual = await read();
-  }
-  expectEqual(actual, expected, what);
-}
-
-const shownTitles = async (listing) =>
-  (await listing.locator('.listing-items :is(h2, h3, h4)').allTextContents()).map((title) => title.trim());
 
 const listingBlock = (id, headline, paging = { b_size: 2 }) => ({
   type: 'ploneBlock',

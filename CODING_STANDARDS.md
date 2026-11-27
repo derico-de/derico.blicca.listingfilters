@@ -10,6 +10,18 @@ measures the rendered element in Chromium: `offsetHeight`, a computed style,
 a line count. A test that reads stylesheet text or renders in jsdom proves a
 rule exists, not that it wins the cascade.
 
+## Every option is covered in a browser
+
+E2e coverage stays at 100%: every block option, filter behaviour, visitor
+interaction (with the page script and without JavaScript, where it applies)
+and editor action has a row in the coverage matrix of `e2e/README.md`, naming
+the script step that exercises it in a browser. A change that adds or
+changes one updates its row and ships the browser case in the same change; a
+pytest case alone leaves the row uncovered. Extend the data in
+`e2e/listing-filters-matrix.e2e.js` (a listing, a journey step, a crafted
+URL) before writing new steps, and keep each script's numbered header in
+step with what it does.
+
 ## The block styles its own markup
 
 Classes carry the `listing-filters-` prefix and are styled in `bundle-src/src/styles.css`.
