@@ -13,3 +13,12 @@ class TestBrowser(e2e.BrowserScriptTestCase):
 
     def test_listing_filters(self):
         self.run_script("listing-filters.e2e.js")
+
+    def test_matrix(self):
+        self.run_script("listing-filters-matrix.e2e.js")
+
+    def test_editor(self):
+        self.run_script("listing-filters-editor.e2e.js")
+
+    def test_german(self):
+        self.run_script("listing-filters-german.e2e.js")

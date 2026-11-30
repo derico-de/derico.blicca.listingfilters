@@ -230,18 +230,18 @@ pnpm typecheck
 pnpm build
 ```
 
-`e2e/` drives the add-on in a browser with playwright-core: in the
-editor, adding a Tag filter with an allow list and a text search, setting the
-results per page, narrowing the canvas, and saving; on the page, as a visitor, the options, the pager, a
-selected option, the live search and reset without a page load, a result
-image held back keeping its box until it loads, next to a listing without
-filters and a second filtered one. The test starts its own Plone through a
-plone.app.testing layer (`E2E_TESTING` in `testing.py`, on
-plone.blicca.auroraeditor's browser layer) and builds and removes its fixture
-there. It never talks to a running instance.
+`e2e/` drives the add-on in a browser with playwright-core: every block
+configuration under every visitor interaction, with the page script and
+without JavaScript, the sidebar and the canvas preview in the editor, and both
+in German. `e2e/README.md` lists the scripts and the coverage matrix, which
+names the browser step for each option; coverage stays at 100%. The test
+starts its own Plone through a plone.app.testing layer (`E2E_TESTING` in
+`testing.py`, on plone.blicca.auroraeditor's browser layer) and builds and
+removes its fixture there. It never talks to a running instance.
 
 ```bash
 uv run --frozen --extra test invoke e2e
+uv run --frozen --extra test invoke e2e -s listing-filters-matrix
 ```
 
 The task installs `e2e/`'s dependencies, writes its output to

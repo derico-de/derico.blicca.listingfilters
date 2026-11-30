@@ -67,6 +67,8 @@ class DericoBliccaListingfiltersE2ELayer(PloneSandboxLayer):
     defaultBases = (PLONE_BLICCA_AURORAEDITOR_BROWSER_FIXTURE,)
 
     def setUpZope(self, app, configurationContext):
+        # The .mo files are not in git: compile them, or the page renders English.
+        os.environ.setdefault("zope_i18n_compile_mo_files", "true")
         self.loadZCML(package=derico.blicca.listingfilters)
 
     def setUpPloneSite(self, portal):
