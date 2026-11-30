@@ -87,7 +87,7 @@ async function createPage(folder, id, title, blocks, extra = {}) {
         value: [{ type: 'title', children: [{ text: title }] }, ...blocks],
       },
     },
-    blocks_layout: { items: ['main'] },
+    blocks_layout: { items: [] },
   });
   await api('POST', `/${folder}/${id}/@workflow/publish`);
 }

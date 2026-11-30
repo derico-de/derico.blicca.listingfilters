@@ -83,7 +83,7 @@ async function buildFixture() {
         ],
       },
     },
-    blocks_layout: { items: ['main'] },
+    blocks_layout: { items: [] },
   });
   await api('POST', `/${FOLDER_ID}/${PAGE_ID}/@workflow/publish`);
 }
