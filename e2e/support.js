@@ -82,12 +82,12 @@ async function createPage(folder, id, title, blocks, extra = {}) {
     title,
     ...extra,
     blocks: {
-      __somersault__: {
-        '@type': '__somersault__',
+      main: {
+        '@type': 'plate',
         value: [{ type: 'title', children: [{ text: title }] }, ...blocks],
       },
     },
-    blocks_layout: { items: ['__somersault__'] },
+    blocks_layout: { items: ['main'] },
   });
   await api('POST', `/${folder}/${id}/@workflow/publish`);
 }

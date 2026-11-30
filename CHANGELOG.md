@@ -3,7 +3,10 @@
 ## 1.0.0a4 (unreleased)
 
 
-- Nothing changed yet.
+- Tests and e2e fixtures store the page body the way the editor now does:
+  in the `main` region with `"@type": "plate"`, not in `__somersault__`.
+  Needs the `plone.blicca.auroraeditor` release with upgrade step 1011,
+  and plone.restapi 10.3.0.
 
 
 ## 1.0.0a3 (2026-11-30)
