@@ -9,6 +9,7 @@ allowBuilds:
 # one instance of each.
 overrides:
   '@plone/components': 5.0.0-alpha.7
-  '@plone/helpers': 2.0.0-alpha.11
-  '@plone/plate': 1.0.0-alpha.26
-  '@plone/registry': 4.0.0-alpha.7
+  '@plone/helpers': 2.0.0-alpha.12
+  '@plone/plate': 1.0.0-alpha.29
+  '@plone/quanta': 1.0.0-alpha.6
+  '@plone/registry': 4.0.0-alpha.9
