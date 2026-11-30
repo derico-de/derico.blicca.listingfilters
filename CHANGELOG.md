@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a3 (unreleased)
+## 1.0.0a3 (2026-11-30)
 
 - **Results per page** works on a listing without filters: it pages the
   results with the same pager, which swaps only the results in place.
