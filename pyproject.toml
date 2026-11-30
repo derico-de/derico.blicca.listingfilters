@@ -26,7 +26,7 @@ dependencies = [
     "Plone>=6.2",
     # The override builds on plone.blicca.auroraeditor.rendering's listing seams
     # (block add-on contract §5.7), and `overrides` on the record needs ADR 0025.
-    "plone.blicca.auroraeditor>=1.0.0a6",
+    "plone.blicca.auroraeditor>=2.0.0a1",
 ]
 
 [project.optional-dependencies]

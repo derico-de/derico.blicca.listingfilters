@@ -184,7 +184,7 @@ async function save(page) {
   ]);
   const saved = (await api('GET', `/${FOLDER}/${PAGE}`)).body;
   const stored = Object.fromEntries(
-    saved.blocks.__somersault__.value.filter((node) => node['@type'] === 'listing').map((node) => [node.id, node]),
+    saved.blocks.main.value.filter((node) => node['@type'] === 'listing').map((node) => [node.id, node]),
   );
   expectEqual(
     stored.edit.filters.map(({ field, allowList }) => ({ field, allowList })),

@@ -73,8 +73,8 @@ async function buildFixture() {
     id: PAGE_ID,
     title: 'Listing filters e2e page',
     blocks: {
-      __somersault__: {
-        '@type': '__somersault__',
+      main: {
+        '@type': 'plate',
         value: [
           { type: 'title', children: [{ text: 'Listing filters e2e page' }] },
           listingBlock(BLOCK_ID, FOLDER_ID, { headline: 'Filtered', types: NEWS }),
@@ -83,7 +83,7 @@ async function buildFixture() {
         ],
       },
     },
-    blocks_layout: { items: ['__somersault__'] },
+    blocks_layout: { items: [] },
   });
   await api('POST', `/${FOLDER_ID}/${PAGE_ID}/@workflow/publish`);
 }
@@ -177,7 +177,7 @@ async function setUpFiltersInTheEditor(page) {
     page.click('.aurora-save'),
   ]);
   const saved = (await api('GET', `/${FOLDER_ID}/${PAGE_ID}`)).body;
-  const stored = saved.blocks.__somersault__.value.find((node) => node.id === BLOCK_ID);
+  const stored = saved.blocks.main.value.find((node) => node.id === BLOCK_ID);
   expectEqual(
     stored.filters,
     [
@@ -530,10 +530,10 @@ async function addSecondFilteredListing() {
   const { blocks } = (await api('GET', path)).body;
   const filters = [{ field: 'Subject', title: '', allowList: [] }];
   const value = [
-    ...blocks.__somersault__.value.map(({ items: _derived, ...node }) => node),
+    ...blocks.main.value.map(({ items: _derived, ...node }) => node),
     listingBlock(SECOND_ID, FOLDER_ID, { headline: 'Second', types: NEWS, querystring: { b_size: 2 }, filters }),
   ];
-  await api('PATCH', path, { blocks: { ...blocks, __somersault__: { ...blocks.__somersault__, value } } });
+  await api('PATCH', path, { blocks: { ...blocks, main: { ...blocks.main, value } } });
 }
 
 run(

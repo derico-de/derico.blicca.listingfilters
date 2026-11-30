@@ -678,7 +678,7 @@ wheels = [
 
 [[package]]
 name = "derico-blicca-listingfilters"
-version = "1.0.0a3.dev0"
+version = "1.0.0a4.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "plone" },
@@ -2683,7 +2683,7 @@ wheels = [
 
 [[package]]
 name = "plone-blicca-auroraeditor"
-version = "1.0.0a6"
+version = "2.0.0a1"
 source = { editable = "../plone.blicca.auroraeditor" }
 dependencies = [
     { name = "pillow" },
@@ -2707,7 +2707,7 @@ requires-dist = [
     { name = "plone-app-upgrade" },
     { name = "plone-browserlayer" },
     { name = "plone-locking" },
-    { name = "plone-restapi", specifier = ">=9.8.0" },
+    { name = "plone-restapi", specifier = ">=10.3.0" },
     { name = "plone-testing", marker = "extra == 'test'" },
     { name = "plone-volto" },
     { name = "products-cmfplone" },
@@ -3241,7 +3241,7 @@ wheels = [
 
 [[package]]
 name = "plone-restapi"
-version = "10.2.0"
+version = "10.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
@@ -3256,9 +3256,9 @@ dependencies = [
     { name = "pytz" },
     { name = "zope" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ce/75/9859eefd7499e0a842c1d0abc7d25e537367a0e97d78be3b41d87e47f1c8/plone_restapi-10.2.0.tar.gz", hash = "sha256:c59b2e3379cbb4239672709f4c99b52e7a58efd1f2c087c1cde46c3d6b290be1", size = 3018940, upload-time = "2026-11-02T19:49:44.44Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/07/5b/0f6ce49b625fca0d7b94f4fbf4b2e9ab247db6338180f64b7997daf441d7/plone_restapi-10.3.0.tar.gz", hash = "sha256:1242bd1420edfef6d7503ecba4e54cc12640a8609c64a679856f5235c427929c", size = 3021880, upload-time = "2026-11-16T21:47:01.41Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7a/37/d3fa550e3b985b20a246e9881869c3ff6d7dfe3400add70417756f888d7e/plone_restapi-10.2.0-py3-none-any.whl", hash = "sha256:9889e47aa932b81bbf6113c480f8a1f0523d29a17b780c2aa1b6004956372aeb", size = 3126020, upload-time = "2026-11-02T19:49:42.155Z" },
+    { url = "https://files.pythonhosted.org/packages/60/42/03b3877df1e19e2bea49b79c2ea9f0e107cb8fd20f01a3bb3e48751ae303/plone_restapi-10.3.0-py3-none-any.whl", hash = "sha256:bc66811fab237bc38b10cce8e84079ae4c4d7e0ce5d54e3526d95d9263a22dd3", size = 3129162, upload-time = "2026-11-16T21:46:59.33Z" },
 ]
 
 [[package]]
