@@ -3,8 +3,9 @@
 **Listing filters** for the Listing block of the Aurora editor in [Plone](https://plone.org) Blicca.
 Blicca is the former Plone Classic UI. Staff add filters to a listing they
 already have, and visitors narrow it by tags, other properties or a text
-search. The options come from that listing's own results, never from every
-tag on the site.
+search. The options come from that listing's own results, each with its
+number of results, or from an allow list staff choose from every tag on the
+site.
 
 Typical uses:
 
@@ -19,14 +20,16 @@ the options, and a listing with no filters renders exactly as it did.
 
 ## Features
 
-- **Options from the listing's own results.** A value that finds nothing is
-  not offered, unless it is selected, so a visitor can deselect it. Under each
-  filter, the options reflect the other filters' selections, and a filter
-  ignores its own, so a visitor can widen the selection again.
+- **Options from the listing's own results**, each with the number of
+  results it finds. A value that finds nothing is not offered, unless it is
+  selected, so a visitor can deselect it. Under each filter, the options and
+  their counts reflect the other filters' selections, and a filter ignores its
+  own, so a visitor can widen the selection again.
 - **Properties with values to choose from**, such as the Tag, the type or the
   state, and a **text search**.
 - **An allow list per filter.** Staff choose from all the site's values. The
-  list limits the options and sets their order.
+  filter then offers exactly these values in their order, also those that
+  find nothing, without counts. The results are not scanned for its options.
 - **Narrows without loading the page.** Options, the pager and reset swap the
   results in place with `pat-inject`. The search does the same as you type,
   from the third letter, and keeps its focus.
@@ -74,7 +77,8 @@ Select a Listing block in the editor and open **Filters** in the sidebar.
   see them. Choose its property, and optionally a title in place of the
   property's own.
 - **Allowed values** is the allow list. With none chosen, every value found
-  in the results is offered.
+  in the results is offered, with its number of results. With some chosen,
+  each of them is offered, whether it finds anything or not.
 - The arrows and the cross in a filter's heading move and remove the filter,
   those beside an allowed value that value.
 - **Results per page** sets the pager's page size, for example 6 for a grid of
@@ -112,7 +116,7 @@ Filters render above the results, the pager below them:
   <div class="listing-filter" id="listing-<block id>-filter-Subject">
     <p class="listing-filter-title">Topic</p>
     <ul class="listing-filter-options" data-listing-filter="Subject">
-      <li><a class="pat-inject" href="…" data-listing-value="News" aria-current="true">News</a></li>
+      <li><a class="pat-inject" href="…" data-listing-value="News" aria-current="true">News<span class="listing-filter-count">3</span></a></li>
     </ul>
   </div>
   <div id="listing-<block id>-reset" class="listing-filters-reset-region">
@@ -130,9 +134,10 @@ Filters render above the results, the pager below them:
 </div>
 ```
 
-The search field stays out of every region an injection swaps, so typing
-carries on while the results change. A filter with nothing to offer, and reset
-with nothing to reset, keep their region `hidden`.
+The count is only there for a filter without an allow list. The search field
+stays out of every region an injection swaps, so typing carries on while the
+results change. A filter with nothing to offer, and reset with nothing to
+reset, keep their region `hidden`.
 
 ## How it works
 

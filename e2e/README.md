@@ -40,9 +40,10 @@ every kind of configuration that offers it.
 | One option filter, default title from the querystring | `one` | Matrix 1, 3 (JS, no-JS) |
 | Several option filters, a title set by staff | `several` | Matrix 1, 3 (JS, no-JS) |
 | Text search only, title set by staff | `search` | Matrix 1, 3, 5 |
-| Text search with option filters, default search title | `both` | Matrix 1, 3, 4, 6 |
-| Allow list limits and orders the options, a stale entry is skipped | `both` | Matrix 1, 3, 4; editor 1–2 |
-| No allow list: options alphabetical by title, case-insensitive | `one` (`Zinc` last) | Matrix 1 |
+| Text search with option filters, default search title | `both`, `counted` | Matrix 1, 3, 4, 6 |
+| Allow list sets the options and their order: every allowed value, also one without results or a stale one, no counts | `both` | Matrix 1, 3, 4; story 2; editor 1–2, 4 |
+| No allow list: options from the results, alphabetical by title, case-insensitive | `one` (`Zinc` last) | Matrix 1 |
+| No allow list: each option shows its count of results | `one`, `counted` | Matrix 1, 3; editor 4 |
 | A property with a vocabulary shows its titles (`Document` as "Page") | `several` | Matrix 1, 3; editor 4 |
 | Results per page set, no filters: the pager | `paged` | Matrix 1, 3; story 9; editor 7 |
 | Results per page wins over the query's batch size | `wins` | Matrix 1, 3 |
@@ -63,8 +64,10 @@ every kind of configuration that offers it.
 |---|---|---|
 | Pick and unpick an option | Matrix 3 (`one`, `several`, `both`) | Matrix 3 |
 | Values of one filter widen, different filters narrow | Matrix 3 (`one`, `several`) | Matrix 3 |
-| Other filters' options follow a selection | Matrix 3 (`several`) | Matrix 3 |
-| A filter with nothing to offer hides and keeps its region | Matrix 3 (`both`, the search for `zzzz`) | Matrix 3 |
+| Other filters' options and counts follow a selection | Matrix 3 (`several`) | Matrix 3 |
+| Options and counts without an allow list follow the search | Matrix 3 (`counted`) | Matrix 3 |
+| An allow list's options stay whatever narrows the results | Matrix 3 (`both`, the search for `zzzz`); story 4 | Matrix 3 |
+| A filter with nothing to offer hides and keeps its region | Matrix 3 (`counted`, the search for `zzzz`) | Matrix 3 |
 | Search by Enter, the term echoed in the field, markup in it inert | Matrix 3 (`search`, `both`) | Matrix 3 |
 | Search by the button | Matrix 3 (`search`) | Matrix 3 |
 | An unparseable term shows no results and no error | Matrix 3 (`search`) | Matrix 3 |
@@ -81,6 +84,7 @@ every kind of configuration that offers it.
 | Changing a filter or the search returns to page 1 | Matrix 3 (`both`, `capped`) | Matrix 3 |
 | A start past the end, crafted or negative | Matrix 4 | Matrix 4 (a plain load) |
 | A selection outside the allow list or of a private tag is ignored | Matrix 4 | Matrix 4 |
+| An allowed value without results can be picked: no results, reset offered | Matrix 4 | Matrix 4 |
 | The URL holds the state; a bookmark restores it | Matrix 3, 4; story 6 | Matrix 3, 4 |
 | Back returns to the last state | Matrix 3 (`one`); story 6 | Matrix 3 (`one`) |
 | Another page's parameter survives every step | Matrix 3 | Matrix 3 |
@@ -109,10 +113,11 @@ every kind of configuration that offers it.
 | Changing a filter's property clears its allow list | Editor 5, 9 |
 | Filters framed, headed, readable | Story 1 |
 | Canvas narrows by one filter, live search, pager, reset | Story 1 |
-| Canvas narrows by two filters, options follow, reset only with a selection | Editor 4 |
+| Canvas narrows by two filters, options and counts follow, an allow list stays, reset only with a selection | Editor 4 |
 | Canvas searches after a filter changed to the text search | Editor 5 |
 | Canvas pages a listing with results per page and no filters | Editor 7 |
 | Canvas shows a card variation's images, also once narrowed | Editor 8 |
 | Nothing the canvas previewed is stored | Story 1; editor 9 |
+| The note under the allowed values: with none, options from the results and their counts; with some, every allowed value | German 1 |
 | Sidebar in German | German 1 |
 | Public page in German: filters, search, pager, reset | German 2 |

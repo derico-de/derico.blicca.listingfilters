@@ -3,7 +3,8 @@
  *
  *  1. The sidebar's Filters fieldset, results per page with its hint, each
  *     filter's heading, fields and actions, the allowed values with theirs,
- *     the note of a filter without allowed values, and Add filter are German.
+ *     the notes of a filter with and without allowed values, and Add filter
+ *     are German.
  *  2. A visitor reads the filters' group, the default search label and its
  *     button, the pager and its pages, and reset in German.
  *
@@ -111,11 +112,12 @@ async function sidebar(page) {
     [
       await widget.getByText('Erlaubte Werte', { exact: true }).count() > 0,
       await widget.getByText('Ist keiner gewählt, werden alle Werte angeboten', { exact: false }).count() > 0,
+      await widget.getByText('Jeder erlaubte Wert wird angeboten, auch wenn er nichts findet.', { exact: true }).count() > 0,
       await widget.getByText('Eigenschaft', { exact: true }).count() > 0,
       await widget.getByText('Titel', { exact: true }).count() > 0,
     ],
-    [true, true, true, true],
-    "the filters' labels and the note without allowed values are German",
+    [true, true, true, true, true],
+    "the filters' labels and the notes with and without allowed values are German",
   );
 }
 

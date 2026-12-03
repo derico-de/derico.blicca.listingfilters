@@ -20,7 +20,8 @@
     "removeValue": "Remove {{value}}",
     "addValue": "Add value…",
     "addValueToFilter": "Add an allowed value to filter {{position}}",
-    "noValuesChosen": "With none chosen, every value found in the results is offered.",
+    "noValuesChosen": "With none chosen, every value found in the results is offered, with its number of results.",
+    "valuesChosen": "Every allowed value is offered, also when it finds nothing.",
     "propertiesNotLoaded": "The properties to filter by could not be loaded.",
     "addFilter": "Add filter"
   }

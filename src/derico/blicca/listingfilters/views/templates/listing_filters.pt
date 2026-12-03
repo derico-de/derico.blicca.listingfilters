@@ -51,7 +51,9 @@
                                data-pat-inject view/inject_config;
                                data-listing-value option/value;
                                aria-current python: 'true' if option['selected'] else None"
-               tal:content="option/title">Value</a>
+               ><tal:title tal:replace="option/title">Value</tal:title><span class="listing-filter-count"
+                     tal:condition="python: option['count'] is not None"
+                     tal:content="option/count">3</span></a>
           </li>
         </ul>
       </tal:options>

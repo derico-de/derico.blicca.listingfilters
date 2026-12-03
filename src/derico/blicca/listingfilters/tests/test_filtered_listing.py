@@ -90,24 +90,25 @@ class ListingCase:
         return [a.text_content() for a in block.xpath('.//div[@class="listing-items"]//article//a')]
 
     def options(self, block, field):
-        return [
-            a.text_content().strip()
-            for a in block.xpath(f'.//ul[@data-listing-filter="{field}"]//a')
-        ]
+        return [(a.text or "").strip() for a in block.xpath(self._links(field))]
+
+    def counts(self, block, field):
+        return {
+            (a.text or "").strip(): "".join(a.xpath('./span[@class="listing-filter-count"]/text()'))
+            for a in block.xpath(self._links(field))
+        }
 
     def selected(self, block, field):
         return [
-            a.text_content().strip()
-            for a in block.xpath(f'.//ul[@data-listing-filter="{field}"]//a[@aria-current="true"]')
+            (a.text or "").strip() for a in block.xpath(f'{self._links(field)}[@aria-current="true"]')
         ]
 
     def href(self, block, field, title):
-        (link,) = [
-            a
-            for a in block.xpath(f'.//ul[@data-listing-filter="{field}"]//a')
-            if a.text_content().strip() == title
-        ]
+        (link,) = [a for a in block.xpath(self._links(field)) if (a.text or "").strip() == title]
         return link.get("href")
+
+    def _links(self, field):
+        return f'.//ul[@data-listing-filter="{field}"]//a'
 
 
 class TestOverride(ListingCase):
@@ -215,9 +216,39 @@ class TestVisibility(ListingCase):
 
 
 class TestOptions(ListingCase):
-    def test_an_allow_list_limits_and_orders(self):
+    def test_an_allow_list_offers_every_value_in_its_order(self):
         block = self.render(listing({"field": "Subject", "allowList": ["python", "cooking", "x"]}))
+        assert self.options(block, "Subject") == ["python", "cooking", "x"]
+
+    def test_an_allow_list_is_offered_whatever_narrows_the_results(self):
+        self.pick(SearchableText="nothing-matches-this", portal_type="Event")
+        allow_listed = {"field": "Subject", "allowList": ["python", "cooking"]}
+        block = self.render(listing(TEXT_FILTER, allow_listed, {"field": "portal_type"}))
         assert self.options(block, "Subject") == ["python", "cooking"]
+
+    def test_an_allowed_value_without_results_can_be_picked(self):
+        self.pick(Subject="gardening")
+        block = self.render(listing({"field": "Subject", "allowList": ["plone", "gardening"]}))
+        assert self.selected(block, "Subject") == ["gardening"]
+        assert self.titles(block) == []
+
+    def test_an_allow_list_shows_no_counts(self):
+        block = self.render(listing({"field": "Subject", "allowList": ["plone", "cooking"]}))
+        assert not block.xpath('.//*[@class="listing-filter-count"]')
+
+    def test_without_an_allow_list_each_option_shows_its_count(self):
+        block = self.render(listing(SUBJECT_FILTER))
+        assert self.counts(block, "Subject") == {
+            "cooking": "1",
+            "plone": "2",
+            "python": "1",
+            "secret": "1",
+        }
+
+    def test_counts_follow_the_other_filters(self):
+        self.pick(portal_type="Event", Subject="python")
+        block = self.render(listing(SUBJECT_FILTER, {"field": "portal_type"}))
+        assert self.counts(block, "Subject") == {"plone": "1", "python": "0"}
 
     def test_a_selection_outside_the_allow_list_is_ignored(self):
         self.pick(Subject="plone")

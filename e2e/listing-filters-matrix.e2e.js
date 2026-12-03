@@ -4,7 +4,8 @@
  *  1. Each configuration renders its first state: the core block without
  *     filters or a usable results per page, the pager by results per page or
  *     the query's batch size, filter titles from staff or the querystring,
- *     options by allow list or alphabetically, vocabulary titles.
+ *     options by allow list, every allowed value even when it finds nothing,
+ *     or alphabetically with each value's count, vocabulary titles.
  *     A repeated property is offered once. Step 1 shows a visitor no private
  *     result and no private tag.
  *  2. Staff see private results and their tag values.
@@ -15,8 +16,9 @@
  *     After every step the listing's results, options, selection, pager and
  *     URL are what the step promises, the other listings are left alone and
  *     a parameter of another page survives.
- *  4. A crafted or out-of-range start, a selection outside the allow list
- *     and a selection of a private tag show a sane page.
+ *  4. A crafted or out-of-range start, a selection outside the allow list,
+ *     an allowed value without results and a selection of a private tag
+ *     show a sane page.
  *  5. The live search waits for the third letter, sends one request per
  *     pause, holds a term while the last one is in flight, waits for an IME
  *     composition to end, and restores the results when emptied. Within a
@@ -43,6 +45,8 @@ const {
   IMAGE,
   injectReady,
   listingBlock,
+  optionCounts,
+  optionNames,
   pagerText,
   PUBLIC_ITEMS,
   shownTitles,
@@ -82,7 +86,15 @@ const LISTINGS = {
   },
   one: {
     block: { filters: [SUBJECT] },
-    first: { titles: ALL, labels: ['Tag'], options: { Subject: TAGS }, pager: null, reset: false, kind: 'filters' },
+    first: {
+      titles: ALL,
+      labels: ['Tag'],
+      options: { Subject: TAGS },
+      counts: { Subject: { blue: '2', green: '2', red: '2', Zinc: '1' } },
+      pager: null,
+      reset: false,
+      kind: 'filters',
+    },
   },
   several: {
     block: { filters: [{ field: 'Subject', title: 'Colour' }, { field: 'portal_type' }] },
@@ -92,6 +104,10 @@ const LISTINGS = {
     block: { filters: [{ field: 'SearchableText', title: 'Find' }] },
     first: { titles: ALL, labels: ['Find'], term: '', reset: false, kind: 'filters' },
   },
+  counted: {
+    block: { filters: [{ field: 'SearchableText' }, SUBJECT] },
+    first: { titles: ALL, options: { Subject: TAGS }, hidden: [], kind: 'filters' },
+  },
   both: {
     block: {
       filters: [{ field: 'SearchableText' }, { field: 'Subject', title: 'Topic', allowList: ['red', 'green', 'gone'] }],
@@ -100,7 +116,8 @@ const LISTINGS = {
     first: {
       titles: ['Alpha', 'Beta'],
       labels: ['Search', 'Topic'],
-      options: { Subject: ['red', 'green'] },
+      options: { Subject: ['red', 'green', 'gone'] },
+      counts: { Subject: { red: null, green: null, gone: null } },
       pager: 'Page 1 of 3',
       kind: 'filters',
     },
@@ -145,12 +162,20 @@ const JOURNEYS = [
     listing: 'several',
     what: 'two filters narrow each other and their options follow',
     steps: [
-      [pick('Subject', 'green'), { titles: ['Epsilon', 'Gamma'], options: { Subject: TAGS, portal_type: ['News Item', 'Page'] } }],
+      [
+        pick('Subject', 'green'),
+        {
+          titles: ['Epsilon', 'Gamma'],
+          options: { Subject: TAGS, portal_type: ['News Item', 'Page'] },
+          counts: { Subject: { blue: '2', green: '2', red: '2', Zinc: '1' }, portal_type: { 'News Item': '1', Page: '1' } },
+        },
+      ],
       [
         pick('portal_type', 'News Item'),
         {
           titles: ['Gamma'],
           options: { Subject: ['blue', 'green', 'red'], portal_type: ['News Item', 'Page'] },
+          counts: { Subject: { blue: '1', green: '1', red: '2' }, portal_type: { 'News Item': '1', Page: '1' } },
           selected: { Subject: ['green'], portal_type: ['News Item'] },
           params: { Subject: ['green'], portal_type: ['News Item'] },
         },
@@ -174,7 +199,7 @@ const JOURNEYS = [
     what: 'search, an allow list and the pager',
     steps: [
       [turn('next'), { titles: ['Delta', 'Epsilon'], pager: 'Page 2 of 3', params: { b_start: ['2'] } }],
-      [pick('Subject', 'red'), { titles: ['Alpha', 'Beta'], pager: null, options: { Subject: ['red', 'green'] }, params: { Subject: ['red'] } }],
+      [pick('Subject', 'red'), { titles: ['Alpha', 'Beta'], pager: null, options: { Subject: ['red', 'green', 'gone'] }, params: { Subject: ['red'] } }],
       [pick('Subject', 'green'), { titles: ['Alpha', 'Beta'], pager: 'Page 1 of 2', params: { Subject: ['green', 'red'] } }],
       [turn('next'), { titles: ['Epsilon', 'Gamma'], pager: 'Page 2 of 2', params: { Subject: ['green', 'red'], b_start: ['2'] } }],
       [
@@ -182,14 +207,22 @@ const JOURNEYS = [
         {
           titles: ['Gamma'],
           pager: null,
-          options: { Subject: ['red', 'green'] },
+          options: { Subject: ['red', 'green', 'gone'] },
           selected: { Subject: ['red', 'green'] },
           params: { Subject: ['green', 'red'], SearchableText: ['needle'] },
         },
       ],
       [reset, { titles: ['Alpha', 'Beta'], pager: 'Page 1 of 3', term: '', params: {}, reset: false }],
+      [search('zzzz'), { empty: true, hidden: [], options: { Subject: ['red', 'green', 'gone'] }, params: { SearchableText: ['zzzz'] } }],
+    ],
+  },
+  {
+    listing: 'counted',
+    what: 'options without an allow list follow the search with their counts',
+    steps: [
+      [search('needle'), { titles: ['Gamma'], options: { Subject: ['green'] }, counts: { Subject: { green: '1' } }, params: { SearchableText: ['needle'] } }],
       [search('zzzz'), { empty: true, hidden: ['Subject'], params: { SearchableText: ['zzzz'] } }],
-      [reset, { titles: ['Alpha', 'Beta'], hidden: [], options: { Subject: ['red', 'green'] } }],
+      [reset, { titles: ALL, hidden: [], options: { Subject: TAGS }, counts: { Subject: { blue: '2', green: '2', red: '2', Zinc: '1' } }, params: {} }],
     ],
   },
   {
@@ -228,6 +261,7 @@ const CRAFTED = [
   ['both', [['b_start', '-3']], { titles: ['Alpha', 'Beta'], pager: 'Page 1 of 3' }, 'a negative start is the first page'],
   ['paged', [['b_start', '99']], { titles: ['Gamma'], pager: 'Page 3 of 3' }, 'a start past the end without filters'],
   ['both', [['Subject', 'blue']], { titles: ['Alpha', 'Beta'], selected: { Subject: [] }, reset: false }, 'a value outside the allow list is ignored'],
+  ['both', [['Subject', 'gone']], { titles: [], empty: true, selected: { Subject: ['gone'] }, reset: true }, 'an allowed value without results can be picked'],
   ['one', [['Subject', 'secret']], { titles: ALL, selected: { Subject: [] } }, 'a private tag selects nothing'],
 ];
 
@@ -276,7 +310,13 @@ async function stateOf(page, id, expected) {
       state[key] = {};
       for (const field of Object.keys(expected[key])) {
         const links = listing.locator(`[data-listing-filter="${field}"] a${key === 'selected' ? '[aria-current]' : ''}`);
-        state[key][field] = (await links.allTextContents()).map((text) => text.trim());
+        state[key][field] = await optionNames(links);
+      }
+    }
+    if (key === 'counts') {
+      state.counts = {};
+      for (const field of Object.keys(expected.counts)) {
+        state.counts[field] = await optionCounts(listing.locator(`[data-listing-filter="${field}"] a`));
       }
     }
     if (key === 'pager') state.pager = await pagerText(listing);
