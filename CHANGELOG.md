@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a4 (unreleased)
+## 1.0.0a4 (2026-12-03)
 
 
 - Tests and e2e fixtures store the page body the way the editor now does:
