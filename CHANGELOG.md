@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a5 (unreleased)
+## 1.0.0a5 (2026-12-03)
 
 
 - A filter with an allow list offers every allowed value, in its order,
