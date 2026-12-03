@@ -7,8 +7,9 @@
  *     readable values. The canvas narrows like a public page:
  *     options, the live search from the third letter, the pager and reset
  *     all work, stay in the editor, and none of it is stored.
- *  2. Saved, a visitor sees the allow list's options, in its order. An
- *     allowed tag only found outside the listing's results is not offered.
+ *  2. Saved, a visitor sees the allow list's options, in its order, without
+ *     counts. An allowed tag only found outside the listing's results is
+ *     offered too, and stays while the search narrows.
  *  3. An option narrows the results and the other filters' options, and
  *     shows as selected, without loading the page.
  *  4. The search narrows from the third letter while the field keeps its
@@ -162,7 +163,7 @@ async function setUpFiltersInTheEditor(page) {
     BLOCK_ID,
     { timeout: 15000 },
   );
-  expectEqual(await options.allTextContents(), [GREEN, RED], 'the canvas previews the filters');
+  expectEqual(await options.allTextContents(), [GREEN, RED, ELSEWHERE_TAG], 'the canvas previews the filters');
   await until(() => shownTitles(block), ['Alpha', 'Beta', 'Gamma'], 'all results fit the default page');
   expectEqual(await batchSize.getAttribute('inputmode'), 'numeric', 'the batch size takes a number');
   await batchSize.fill('2');
@@ -310,7 +311,8 @@ async function visit(page) {
   await page.evaluate(() => { window.listingFiltersSameDocument = true; });
   expectEqual(await page.locator('.listing-filters').count(), 1, 'only the listing with filters offers them');
   expectEqual(await filtered.locator('.listing-filter-title').allTextContents(), ['Topic'], 'the title staff chose');
-  expectEqual(await options.allTextContents(), [GREEN, RED], 'the allow list limits and orders the options');
+  expectEqual(await options.allTextContents(), [GREEN, RED, ELSEWHERE_TAG], 'the allow list sets the options and their order');
+  expectEqual(await filtered.locator('.listing-filter-count').count(), 0, 'an allow list shows no counts');
   expectEqual(await shownTitles(filtered), ['Alpha', 'Beta'], 'the first page of the base results');
 
   const look = await options.first().evaluate((node) => {
@@ -382,7 +384,7 @@ async function visit(page) {
     RED,
     'the keyboard stays on the option it chose',
   );
-  expectEqual(await options.allTextContents(), [GREEN, RED], 'a filter keeps its other options');
+  expectEqual(await options.allTextContents(), [GREEN, RED, ELSEWHERE_TAG], 'a filter keeps its other options');
   const selected = filtered.locator('.listing-filter-options a[aria-current]');
   expectEqual(await selected.allTextContents(), [RED], 'the option shows as selected');
   expectEqual(await underline(filtered.locator('.listing-filters-reset')), 'underline', 'reset reads as a link');
@@ -415,7 +417,7 @@ async function visit(page) {
   expectEqual(await search.inputValue(), 'needle', 'the field keeps what was typed');
   expectEqual(await search.evaluate((field) => document.activeElement === field), true, 'the field keeps its focus');
   await until(() => new URL(page.url()).searchParams.get(`${BLOCK_ID}.SearchableText`), 'needle', 'the term is in the URL');
-  expectEqual(await options.allTextContents(), [GREEN], 'the options follow the text search');
+  expectEqual(await options.allTextContents(), [GREEN, RED, ELSEWHERE_TAG], 'the allow list stays while the search narrows');
   expectEqual(await shownTitles(plain), ['Alpha', 'Beta'], 'the search leaves the listing without filters alone');
   expectEqual(await page.evaluate(() => window.listingFiltersSameDocument), true, 'nothing so far loaded the page');
 

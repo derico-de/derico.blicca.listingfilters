@@ -3,7 +3,10 @@
 ## 1.0.0a5 (unreleased)
 
 
-- Nothing changed yet.
+- A filter with an allow list offers every allowed value, in its order,
+  also one that finds nothing, and no longer scans the results for its
+  options. A filter without one shows each option's number of results
+  beside it, in `<span class="listing-filter-count">`.
 
 
 ## 1.0.0a4 (2026-12-03)

@@ -48,6 +48,25 @@ async function pagerText(listing) {
   return (await pager.count()) ? (await pager.textContent()).replace(/\s+/g, ' ').trim() : null;
 }
 
+/* Each option link's name, without the result count beside it. */
+const optionNames = (links) =>
+  links.evaluateAll((all) =>
+    all.map((link) =>
+      [...link.childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent)
+        .join('')
+        .trim(),
+    ),
+  );
+
+/* Each option's result count by its name, null for an option without one. */
+const optionCounts = async (links) => {
+  const names = await optionNames(links);
+  const counts = await links.evaluateAll((all) => all.map((link) => link.querySelector('.listing-filter-count')?.textContent ?? null));
+  return Object.fromEntries(names.map((name, index) => [name, counts[index]]));
+};
+
 const shownTitles = async (listing) =>
   (await listing.locator('.listing-items :is(h2, h3, h4)').allTextContents()).map((title) => title.trim());
 
@@ -135,6 +154,8 @@ module.exports = {
   IMAGE,
   injectReady,
   listingBlock,
+  optionCounts,
+  optionNames,
   pagerText,
   PUBLIC_ITEMS,
   shownTitles,

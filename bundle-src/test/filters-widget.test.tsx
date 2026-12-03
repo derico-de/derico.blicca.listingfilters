@@ -306,6 +306,14 @@ describe('the allow list', () => {
     const add = screen.getByRole('combobox', { name: 'Add an allowed value to filter 1' });
     const note = screen.getByText(/With none chosen/);
     expect(add.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(note.textContent).toMatch(/with its number of results/);
+  });
+
+  it('explains that a chosen list is offered whole', async () => {
+    await renderWidget(tagFilter(['News']));
+
+    expect(screen.getByText('Every allowed value is offered, also when it finds nothing.')).toBeTruthy();
+    expect(screen.queryByText(/With none chosen/)).toBeNull();
   });
 
   it('does not apply to the text search', async () => {
@@ -329,6 +337,7 @@ describe('in a German editor', () => {
     expect(filter.getByText('Erlaubte Werte')).toBeTruthy();
     expect(filter.getByRole('combobox', { name: 'Erlaubten Wert zu Filter 1 hinzufügen' })).toBeTruthy();
     expect(filter.getByRole('option', { name: 'Wert hinzufügen…' })).toBeTruthy();
+    expect(filter.getByText('Jeder erlaubte Wert wird angeboten, auch wenn er nichts findet.')).toBeTruthy();
   });
 
   it('heads the text search in German', async () => {

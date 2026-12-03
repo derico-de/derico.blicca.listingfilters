@@ -11,8 +11,10 @@
  *     first value cannot move further up.
  *  3. A filter moves up, and the canvas shows the filters in the new order;
  *     the first filter cannot move further up.
- *  4. On the canvas, two filters narrow each other and their options follow,
- *     and reset, offered only with a selection, brings everything back.
+ *  4. On the canvas, two filters narrow each other: the options of the one
+ *     without an allow list follow with their counts, those of the one with
+ *     an allow list stay. Reset, offered only with a selection, brings
+ *     everything back.
  *  5. A filter changed to another property loses its allow list; changed to
  *     the text search, the canvas searches.
  *  6. A filter is removed, and the canvas drops it.
@@ -24,7 +26,19 @@
  * Run through tests/test_e2e.py (`invoke e2e -s listing-filters-editor`).
  */
 const { api, BASE, login, remove, run } = require('@blicca/aurora-e2e/smoke-helpers');
-const { ALL, createFolder, createPage, expectEqual, listingBlock, pagerText, PUBLIC_ITEMS, shownTitles, until } = require('./support');
+const {
+  ALL,
+  createFolder,
+  createPage,
+  expectEqual,
+  listingBlock,
+  optionCounts,
+  optionNames,
+  pagerText,
+  PUBLIC_ITEMS,
+  shownTitles,
+  until,
+} = require('./support');
 
 const VIEWPORT = { viewport: { width: 1400, height: 1000 } };
 const FOLDER = 'listingfilters-e2e-editor';
@@ -56,7 +70,7 @@ async function shown(widget, block) {
     headings: await widget.locator('.aurora-group-title').allTextContents(),
     allowed: (await widget.locator('.listing-filters-widget-value > span').allTextContents()).map((text) => text.trim()),
     labels: (await block.locator('.listing-filter-title, .listing-filter-label').allTextContents()).map((text) => text.trim()),
-    options: (await block.locator('[data-listing-filter="Subject"] a').allTextContents()).map((text) => text.trim()),
+    options: await optionNames(block.locator('[data-listing-filter="Subject"] a')),
   };
 }
 
@@ -137,17 +151,17 @@ async function rearrange(page) {
 
 async function previewTwoFilters(page, block) {
   const option = (field, value) => block.locator(`[data-listing-filter="${field}"] a[data-listing-value="${value}"]`);
-  const options = async (field) =>
-    (await block.locator(`[data-listing-filter="${field}"] a`).allTextContents()).map((text) => text.trim());
+  const options = (field) => optionNames(block.locator(`[data-listing-filter="${field}"] a`));
+  const counts = (field) => optionCounts(block.locator(`[data-listing-filter="${field}"] a`));
   const editing = page.url();
   expectEqual(await block.locator('.listing-filters-reset').count(), 0, 'reset is offered only with a selection');
 
   await option('Subject', 'green').click();
   await until(() => shownTitles(block), ['Epsilon', 'Gamma'], 'an option narrows the canvas');
-  await until(() => options('portal_type'), ['News Item', 'Page'], "the other filter's options follow");
+  await until(() => counts('portal_type'), { 'News Item': '1', Page: '1' }, "the other filter's options follow with their counts");
   await option('portal_type', 'News Item').click();
   await until(() => shownTitles(block), ['Gamma'], 'a second filter narrows further');
-  await until(() => options('Subject'), ['green', 'red'], "the first filter's options follow the second");
+  await until(() => counts('Subject'), { green: null, red: null }, "the allow-listed filter keeps its values, without counts");
   await block.locator('.listing-filters-reset').click();
   await until(() => shownTitles(block), ALL, 'reset brings all results back');
   await until(() => block.locator('.listing-filters-reset').count(), 0, 'and reset is gone');

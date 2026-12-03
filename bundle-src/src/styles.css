@@ -64,6 +64,13 @@
   content: '✓ ';
 }
 
+.listing-filters .listing-filter-count {
+  margin-inline-start: 0.375rem;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
 .listing-filters .listing-filters-search fieldset {
   display: flex;
   flex-wrap: wrap;

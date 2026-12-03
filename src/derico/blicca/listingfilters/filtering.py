@@ -2,20 +2,25 @@
 
 
 def narrow(entries, allow_lists, chosen, text_matches=None):
-    """Return ``(results, options, selected)`` for ``(key, {field: values})`` entries."""
+    """Return ``(results, options, counts, selected)`` for ``(key, {field: values})`` entries.
+
+    A filter with an allow list offers exactly its values and counts none of
+    them. A filter without one offers the values found in the results, each
+    with the number of results it finds: ``counts`` has only these filters.
+    """
     entries = list(entries)
-    occurring = {field: set() for field in allow_lists}
+    counted = [field for field, allow_list in allow_lists.items() if not allow_list]
+    occurring = {field: set() for field in counted}
     for _key, values in entries:
-        for field in occurring:
+        for field in counted:
             occurring[field] |= values[field]
 
-    options = {}
     selected = {}
     for field, allow_list in allow_lists.items():
-        allowed = occurring[field] & set(allow_list) if allow_list else occurring[field]
-        selected[field] = allowed & set(chosen.get(field, ()))
-        # Even when it finds nothing, so a visitor can deselect it.
-        options[field] = set(selected[field])
+        offerable = set(allow_list) if allow_list else occurring[field]
+        selected[field] = offerable & set(chosen.get(field, ()))
+    # A selected value stays offered even when it finds nothing, so a visitor can deselect it.
+    counts = {field: dict.fromkeys(selected[field], 0) for field in counted}
 
     results = []
     for key, values in entries:
@@ -27,12 +32,17 @@ def narrow(entries, allow_lists, chosen, text_matches=None):
         if not misses:
             results.append(key)
         # Values of one filter widen and different filters narrow, so a filter
-        # ignores its own selection when listing its options.
-        for field, allow_list in allow_lists.items():
+        # ignores its own selection when counting its values.
+        for field in counted:
             if not misses or misses == [field]:
-                offered = values[field] & set(allow_list) if allow_list else values[field]
-                options[field] |= offered
-    return results, options, selected
+                for value in values[field]:
+                    counts[field][value] = counts[field].get(value, 0) + 1
+
+    options = {
+        field: set(allow_list) if allow_list else set(counts[field])
+        for field, allow_list in allow_lists.items()
+    }
+    return results, options, counts, selected
 
 
 def ordered_options(titles, allow_list):

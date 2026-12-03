@@ -39,7 +39,7 @@ CACHE_BUSTER = "_"
 # Effective ranges and relative dates move on without the catalog changing.
 RECHECK_SECONDS = 300
 
-Narrowed = namedtuple("Narrowed", "results options selected")
+Narrowed = namedtuple("Narrowed", "results options counts selected")
 
 
 def _as_values(value):
@@ -121,9 +121,9 @@ def _narrowed(context, request, querystring, allow_lists, chosen, term):
     ]
     catalog = getToolByName(context, "portal_catalog")
     text_matches = _text_matches(catalog, brains, term) if term else None
-    results, options, selected = narrow(entries, allow_lists, chosen, text_matches)
+    results, options, counts, selected = narrow(entries, allow_lists, chosen, text_matches)
     titled = {field: _titled(context, request, field, options[field]) for field in options}
-    return Narrowed(tuple(results), titled, selected)
+    return Narrowed(tuple(results), titled, counts, selected)
 
 
 class FilteredListingBlockView(ListingBlockView):
@@ -326,6 +326,7 @@ class FilteredListingBlockView(ListingBlockView):
             "title": title,
             "value": value,
             "selected": value in picked,
+            "count": self.narrowed.counts.get(field, {}).get(value),
             "href": self._href({**self.narrowed.selected, field: toggled}, self.term),
         }
 

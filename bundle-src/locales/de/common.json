@@ -20,7 +20,8 @@
     "removeValue": "{{value}} entfernen",
     "addValue": "Wert hinzufügen…",
     "addValueToFilter": "Erlaubten Wert zu Filter {{position}} hinzufügen",
-    "noValuesChosen": "Ist keiner gewählt, werden alle Werte angeboten, die in den Ergebnissen vorkommen.",
+    "noValuesChosen": "Ist keiner gewählt, werden alle Werte angeboten, die in den Ergebnissen vorkommen, jeder mit der Anzahl seiner Ergebnisse.",
+    "valuesChosen": "Jeder erlaubte Wert wird angeboten, auch wenn er nichts findet.",
     "propertiesNotLoaded": "Die Eigenschaften zum Filtern konnten nicht geladen werden.",
     "addFilter": "Filter hinzufügen"
   }

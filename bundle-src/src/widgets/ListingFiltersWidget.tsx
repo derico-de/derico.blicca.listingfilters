@@ -150,9 +150,9 @@ function AllowList({
           </option>
         ))}
       </select>
-      {allowList.length ? null : (
-        <p className={noteClass}>{t('listingfilters.noValuesChosen')}</p>
-      )}
+      <p className={noteClass}>
+        {t(allowList.length ? 'listingfilters.valuesChosen' : 'listingfilters.noValuesChosen')}
+      </p>
     </div>
   );
 }
