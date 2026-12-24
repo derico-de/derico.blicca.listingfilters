@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a6 (unreleased)
+## 1.0.0a6 (2026-12-24)
 
 
 - Filter tags now highlight the whole button on hover instead of underlining
