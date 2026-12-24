@@ -2,8 +2,10 @@
 
 ## 1.0.0a7 (unreleased)
 
-- Give filter tags and their result counts more space. Selecting a tag in
-  Firefox no longer breaks the label onto a second line when it fits.
+- Filter tags now have more space between them and between each label and
+  its result count.
+- Selecting a tag in Firefox no longer wraps a label that fits on one line
+  or shifts neighboring tags.
 
 
 ## 1.0.0a6 (2026-12-24)
