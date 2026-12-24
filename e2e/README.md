@@ -62,7 +62,7 @@ every kind of configuration that offers it.
 
 | Interaction | JS | no-JS |
 |---|---|---|
-| Tag height and alignment with search, whole-tag hover without an underline, stable width and visible keyboard focus on selection | Story 2–3 | Same stylesheet |
+| Plone keyword styling, height and alignment with search, whole-tag hover without an underline, stable width and visible keyboard focus on selection | Story 2–3 | Same stylesheet |
 | Selecting a counted option keeps its size and leaves space between the label and count | German 2 | Same stylesheet |
 | Pick and unpick an option | Matrix 3 (`one`, `several`, `both`) | Matrix 3 |
 | Values of one filter widen, different filters narrow | Matrix 3 (`one`, `several`) | Matrix 3 |

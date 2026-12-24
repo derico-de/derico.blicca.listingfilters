@@ -116,7 +116,7 @@ Filters render above the results, the pager below them:
   <div class="listing-filter" id="listing-<block id>-filter-Subject">
     <p class="listing-filter-title">Topic</p>
     <ul class="listing-filter-options" data-listing-filter="Subject">
-      <li><a class="pat-inject" href="…" data-listing-value="News" aria-current="true">News<span class="listing-filter-count">3</span></a></li>
+      <li><a class="btn btn-sm btn-outline-primary pat-inject" href="…" data-listing-value="News" aria-current="true">News<span class="listing-filter-count">3</span></a></li>
     </ul>
   </div>
   <div id="listing-<block id>-reset" class="listing-filters-reset-region">
@@ -188,18 +188,18 @@ stored blocks, which the core block ignores, so reinstalling brings them back.
 
 The stylesheet is `@scope`-wrapped to the editor and the public blocks view.
 Its rules descend from `.listing-filters`, `.listing-pager` or
-`.listing-results`. A theme sets
-these custom properties, none of which the add-on declares, so an inherited
-value wins:
+`.listing-results`. Options use Plone's keyword button styles, with the
+listing's text size and the same minimum height as the search controls.
+A theme can override these custom properties on an ancestor:
 
 | Custom property | Default | Sets |
 | --- | --- | --- |
 | `--listing-filters-gap` | `1.5rem` | the space between the filters, and around them and the pager |
 | `--listing-filters-column` | `16rem` | the narrowest a filter gets before it moves to a new row; it grows into the rest |
 | `--listing-filters-search-width` | `30ch` | the width of the search |
-| `--listing-filters-radius` | `1rem` | an option's corners |
-| `--listing-filters-accent` | `--bs-primary`, then `#0b5cad` | a selected option and the search button |
-| `--listing-filters-accent-contrast` | `#fff` | the text on the accent |
+| `--listing-filters-radius` | `--bs-btn-border-radius` | an option's corners |
+| `--listing-filters-accent` | the active button colors for options, `--bs-primary` for search | a selected option and the search button |
+| `--listing-filters-accent-contrast` | `--bs-btn-active-color` for options, `#fff` for search | the text on the accent |
 
 While a request runs, `.listing-results` is dimmed. On a public page it has the
 class `injecting`, on the canvas an ancestor has `aria-busy="true"`.

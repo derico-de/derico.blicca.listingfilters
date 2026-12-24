@@ -47,7 +47,7 @@
                             aria-label group/title">
           <li tal:repeat="option group/options">
             <a tal:attributes="href option/href;
-                               class view/inject_class;
+                               class python: f'btn btn-sm btn-outline-primary {view.inject_class or str()}'.strip();
                                data-pat-inject view/inject_config;
                                data-listing-value option/value;
                                aria-current python: 'true' if option['selected'] else None"

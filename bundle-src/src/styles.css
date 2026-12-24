@@ -54,36 +54,31 @@
   padding: 0.5rem 0.75rem;
 }
 
-/* Match the core listing's link states without changing result links. */
-.listing-filters .listing-filter-options a:any-link {
+/* The core listing overrides button text colors and underlines hovered links. */
+.listing-filters .listing-filter-options a.btn {
   display: flex;
   align-items: center;
   justify-content: center;
   min-inline-size: 2.75rem;
   padding-inline: 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
-  border-radius: var(--listing-filters-radius, 1rem);
-  color: inherit;
+  border-radius: var(--listing-filters-radius, var(--bs-btn-border-radius));
+  font-size: inherit;
+  color: var(--bs-btn-color);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .listing-filters .listing-filter-options a:is(:hover, :focus-visible) {
-  border-color: var(--listing-filters-accent, var(--bs-primary, #0b5cad));
-  background-color: color-mix(in srgb, var(--listing-filters-accent, var(--bs-primary, #0b5cad)) 15%, transparent);
-}
-
-.listing-filters .listing-filter-options a:focus-visible {
-  outline: 2px solid var(--listing-filters-accent, var(--bs-primary, #0b5cad));
-  outline-offset: 2px;
+  color: var(--bs-btn-hover-color);
+  outline-color: var(--bs-btn-border-color);
 }
 
 .listing-filters .listing-filter-options a[aria-current] {
   /* Trade padding for the checkmark so selecting a tag never moves its neighbors. */
   padding-inline: 0.5rem;
-  border-color: var(--listing-filters-accent, var(--bs-primary, #0b5cad));
-  background-color: var(--listing-filters-accent, var(--bs-primary, #0b5cad));
-  color: var(--listing-filters-accent-contrast, #fff);
+  border-color: var(--listing-filters-accent, var(--bs-btn-active-border-color));
+  background-color: var(--listing-filters-accent, var(--bs-btn-active-bg));
+  color: var(--listing-filters-accent-contrast, var(--bs-btn-active-color));
 }
 
 .listing-filters .listing-filter-options a[aria-current]::before {
@@ -97,10 +92,6 @@
   margin-inline-start: 0.5rem;
   font-size: max(0.9375rem, 0.875em);
   font-variant-numeric: tabular-nums;
-}
-
-.listing-filters .listing-filter-options a:not([aria-current]) .listing-filter-count {
-  opacity: 0.75;
 }
 
 .listing-filters .listing-filters-search fieldset {
@@ -136,7 +127,6 @@
   cursor: pointer;
 }
 
-.listing-filters .listing-filter-options a[aria-current]:hover,
 .listing-filters .listing-filters-search button:hover {
   background-color: color-mix(in srgb, var(--listing-filters-accent, var(--bs-primary, #0b5cad)) 85%, black);
 }

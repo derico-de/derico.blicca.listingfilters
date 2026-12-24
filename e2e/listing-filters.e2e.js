@@ -9,8 +9,8 @@
  *     all work, stay in the editor, and none of it is stored.
  *  2. Saved, a visitor sees the allow list's options, in its order, without
  *     counts. An allowed tag only found outside the listing's results is
- *     offered too, and stays while the search narrows. Options align with
- *     search and the whole option highlights on hover without an underline.
+ *     offered too, and stays while the search narrows. Options use Plone's
+ *     keyword style, align with search and highlight without an underline.
  *  3. An option narrows the results and the other filters' options, and
  *     shows as selected without changing width or losing keyboard focus.
  *  4. The search narrows from the third letter while the field keeps its
@@ -331,11 +331,25 @@ async function visit(page) {
   });
   expectEqual(aligned, true, 'tags and search share a row of at least 44px tall controls');
   const red = options.filter({ hasText: RED });
-  const fill = (option) => option.evaluate((node) => getComputedStyle(node).backgroundColor);
-  const idleFill = await fill(red);
+  const tagStyle = (option) => option.evaluate((node) => {
+    const { color, backgroundColor, border, borderRadius } = getComputedStyle(node);
+    return { color, backgroundColor, border, borderRadius };
+  });
+  const keyword = await page.evaluateHandle(() => {
+    const link = document.createElement('a');
+    link.className = 'btn btn-sm btn-outline-primary';
+    return document.body.appendChild(link);
+  });
+  expectEqual(await tagStyle(red), await tagStyle(keyword), 'the tag matches a Plone keyword button');
+  await keyword.evaluate((link) => {
+    link.style.transition = 'none';
+    link.classList.add('active');
+  });
+  const highlighted = await tagStyle(keyword);
+  await keyword.evaluate((link) => link.remove());
   await red.hover();
   expectEqual(await underline(red), 'none', 'hovering a tag does not underline its text');
-  expectEqual((await fill(red)) !== idleFill, true, 'the whole tag highlights on hover');
+  await until(() => tagStyle(red), highlighted, 'the whole tag highlights with contrasting text on hover');
   const tops = () =>
     Promise.all(
       ['.listing-filter:not([hidden])', '.listing-filters-search'].map((selector) =>
@@ -406,6 +420,7 @@ async function visit(page) {
   const selected = filtered.locator('.listing-filter-options a[aria-current]');
   expectEqual(await selected.allTextContents(), [RED], 'the option shows as selected');
   expectEqual(await tagWidth(selected), unselectedWidth, 'the checkmark does not shift adjacent options');
+  await until(() => tagStyle(selected), highlighted, 'the selected tag keeps its contrasting text on focus');
   expectEqual(await selected.evaluate((node) => getComputedStyle(node).outlineStyle !== 'none'), true, 'keyboard focus is visible on the selection');
   await selected.hover();
   expectEqual(await underline(selected), 'none', 'a selected tag stays button-like on hover');
