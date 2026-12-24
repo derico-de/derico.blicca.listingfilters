@@ -6,7 +6,8 @@
  *     the notes of a filter with and without allowed values, and Add filter
  *     are German.
  *  2. A visitor reads the filters' group, the default search label and its
- *     button, the pager and its pages, and reset in German.
+ *     button, the pager and its pages, and reset in German. A counted
+ *     option keeps its size and its label stays clear of the count.
  *
  * The site allows German while the script runs, and serves a page in its
  * own language.
@@ -146,7 +147,19 @@ async function visitor(page) {
     ['Seite 2 von 3', 'Zurück'],
     'the swapped pager is German too',
   );
-  await swapOrLoad(page, listing, () => listing.locator('[data-listing-filter="Subject"] a[data-listing-value="red"]').click());
+  const type = listing.locator('[data-listing-filter="portal_type"] a[data-listing-value="News Item"]');
+  const size = () => type.evaluate((link) => [link.offsetWidth, link.offsetHeight]);
+  const unselected = await size();
+  await swapOrLoad(page, listing, () => type.click());
+  expectEqual(await size(), unselected, 'selecting a counted option does not resize it');
+  const spaced = await type.evaluate((link) => {
+    const label = document.createRange();
+    label.selectNodeContents(link.firstChild);
+    const count = link.querySelector('.listing-filter-count').getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return label.getClientRects().length === 1 && count.left - label.getBoundingClientRect().right >= 0.5 * rem - 0.5;
+  });
+  expectEqual(spaced, true, 'the selected label stays on one line with half a rem before the count');
   expectEqual((await listing.locator('.listing-filters-reset').textContent()).trim(), 'Filter zurücksetzen', 'reset is German');
 }
 

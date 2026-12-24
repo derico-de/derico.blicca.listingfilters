@@ -40,7 +40,7 @@
 .listing-filters .listing-filter-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -88,11 +88,13 @@
 
 .listing-filters .listing-filter-options a[aria-current]::before {
   content: '✓';
-  flex: 0 0 1rem;
+  /* Firefox measures the glyph instead of the flex basis when sizing the tag. */
+  inline-size: 1rem;
+  flex: none;
 }
 
 .listing-filters .listing-filter-count {
-  margin-inline-start: 0.25rem;
+  margin-inline-start: 0.5rem;
   font-size: max(0.9375rem, 0.875em);
   font-variant-numeric: tabular-nums;
 }
