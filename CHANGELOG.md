@@ -3,7 +3,9 @@
 ## 1.0.0a6 (unreleased)
 
 
-- Nothing changed yet.
+- Filter tags now highlight the whole button on hover instead of underlining
+  the text. Tags line up with the search controls and keep their width when
+  selected. Keyboard focus stays visible on selected tags.
 
 
 ## 1.0.0a5 (2026-12-03)

@@ -9,9 +9,10 @@
  *     all work, stay in the editor, and none of it is stored.
  *  2. Saved, a visitor sees the allow list's options, in its order, without
  *     counts. An allowed tag only found outside the listing's results is
- *     offered too, and stays while the search narrows.
+ *     offered too, and stays while the search narrows. Options align with
+ *     search and the whole option highlights on hover without an underline.
  *  3. An option narrows the results and the other filters' options, and
- *     shows as selected, without loading the page.
+ *     shows as selected without changing width or losing keyboard focus.
  *  4. The search narrows from the third letter while the field keeps its
  *     focus, and reset brings all results back.
  *  5. The pager walks the results.
@@ -320,6 +321,21 @@ async function visit(page) {
     return { display: list.display, listStyle: list.listStyleType };
   });
   expectEqual(look, { display: 'flex', listStyle: 'none' }, 'the stylesheet reaches the options');
+  const controls = filtered.locator('.listing-filter-options a, input[type=search], button[type=submit]');
+  const aligned = await controls.evaluateAll((nodes) => {
+    const first = nodes[0].getBoundingClientRect();
+    return nodes.every((node) => {
+      const box = node.getBoundingClientRect();
+      return box.height >= 44 && box.height === first.height && box.top === first.top;
+    });
+  });
+  expectEqual(aligned, true, 'tags and search share a row of at least 44px tall controls');
+  const red = options.filter({ hasText: RED });
+  const fill = (option) => option.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const idleFill = await fill(red);
+  await red.hover();
+  expectEqual(await underline(red), 'none', 'hovering a tag does not underline its text');
+  expectEqual((await fill(red)) !== idleFill, true, 'the whole tag highlights on hover');
   const tops = () =>
     Promise.all(
       ['.listing-filter:not([hidden])', '.listing-filters-search'].map((selector) =>
@@ -375,7 +391,9 @@ async function visit(page) {
   await swapped(() => filtered.locator('.listing-pager a[rel=prev]').click());
   expectEqual(await shownTitles(filtered), ['Alpha', 'Beta'], 'the pager goes back');
 
-  await options.filter({ hasText: RED }).focus();
+  const tagWidth = (option) => option.evaluate((node) => node.offsetWidth);
+  const unselectedWidth = await tagWidth(red);
+  await red.focus();
   await swapped(() => page.keyboard.press('Enter'));
   expectEqual(new URL(page.url()).searchParams.getAll(`${BLOCK_ID}.Subject`), [RED], 'the option is in the URL');
   expectEqual(await shownTitles(filtered), ['Alpha', 'Beta'], 'an option narrows the results');
@@ -387,6 +405,10 @@ async function visit(page) {
   expectEqual(await options.allTextContents(), [GREEN, RED, ELSEWHERE_TAG], 'a filter keeps its other options');
   const selected = filtered.locator('.listing-filter-options a[aria-current]');
   expectEqual(await selected.allTextContents(), [RED], 'the option shows as selected');
+  expectEqual(await tagWidth(selected), unselectedWidth, 'the checkmark does not shift adjacent options');
+  expectEqual(await selected.evaluate((node) => getComputedStyle(node).outlineStyle !== 'none'), true, 'keyboard focus is visible on the selection');
+  await selected.hover();
+  expectEqual(await underline(selected), 'none', 'a selected tag stays button-like on hover');
   expectEqual(await underline(filtered.locator('.listing-filters-reset')), 'underline', 'reset reads as a link');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/selected.png`, fullPage: true });
 

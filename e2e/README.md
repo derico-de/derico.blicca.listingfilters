@@ -62,6 +62,7 @@ every kind of configuration that offers it.
 
 | Interaction | JS | no-JS |
 |---|---|---|
+| Tag height and alignment with search, whole-tag hover without an underline, stable width and visible keyboard focus on selection | Story 2–3 | Same stylesheet |
 | Pick and unpick an option | Matrix 3 (`one`, `several`, `both`) | Matrix 3 |
 | Values of one filter widen, different filters narrow | Matrix 3 (`one`, `several`) | Matrix 3 |
 | Other filters' options and counts follow a selection | Matrix 3 (`several`) | Matrix 3 |
