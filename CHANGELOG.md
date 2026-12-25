@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 1.0.0a7 (unreleased)
+## 1.0.0a7 (2026-12-25)
 
 - Filter tags use Plone's keyword button styles and stay as tall as the
   search controls.
