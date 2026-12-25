@@ -2,6 +2,12 @@
 
 ## 1.0.0a7 (unreleased)
 
+
+- Nothing changed yet.
+
+
+## 1.0.0a7 (unreleased)
+
 - Filter tags use Plone's keyword button styles and stay as tall as the
   search controls.
 - Filter tags now have more space between them and between each label and
