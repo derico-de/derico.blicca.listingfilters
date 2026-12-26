@@ -100,7 +100,8 @@ class ListingCase:
 
     def selected(self, block, field):
         return [
-            (a.text or "").strip() for a in block.xpath(f'{self._links(field)}[@aria-current="true"]')
+            (a.text or "").strip()
+            for a in block.xpath(f'{self._links(field)}[@aria-current="true"]')
         ]
 
     def href(self, block, field, title):

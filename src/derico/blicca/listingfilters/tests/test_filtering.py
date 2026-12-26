@@ -46,19 +46,27 @@ class TestOptions:
         assert options["portal_type"] == {"News Item", "Event", "Document"}
 
     def test_a_filter_ignores_its_own_selection_for_its_options(self):
-        _results, options, _counts, _selected = narrow(BASE, NO_ALLOW_LISTS, {"Subject": {"cooking"}})
+        _results, options, _counts, _selected = narrow(
+            BASE, NO_ALLOW_LISTS, {"Subject": {"cooking"}}
+        )
         assert options["Subject"] == {"plone", "python", "cooking"}
 
     def test_other_filters_limit_a_filters_options(self):
-        _results, options, _counts, _selected = narrow(BASE, NO_ALLOW_LISTS, {"Subject": {"cooking"}})
+        _results, options, _counts, _selected = narrow(
+            BASE, NO_ALLOW_LISTS, {"Subject": {"cooking"}}
+        )
         assert options["portal_type"] == {"Document"}
 
     def test_a_value_that_finds_nothing_is_not_offered(self):
-        _results, options, _counts, _selected = narrow(BASE, NO_ALLOW_LISTS, {"portal_type": {"Event"}})
+        _results, options, _counts, _selected = narrow(
+            BASE, NO_ALLOW_LISTS, {"portal_type": {"Event"}}
+        )
         assert options["Subject"] == {"plone"}
 
     def test_text_matches_limit_every_filters_options(self):
-        _results, options, _counts, _selected = narrow(BASE, NO_ALLOW_LISTS, {}, text_matches={"page"})
+        _results, options, _counts, _selected = narrow(
+            BASE, NO_ALLOW_LISTS, {}, text_matches={"page"}
+        )
         assert options["Subject"] == {"cooking"}
         assert options["portal_type"] == {"Document"}
 
@@ -71,7 +79,6 @@ class TestOptions:
         assert selected["Subject"] == {"cooking"}
         assert "cooking" in options["Subject"]
         assert "Event" in options["portal_type"]
-
 
 
 class TestAllowList:
@@ -106,7 +113,9 @@ class TestCounts:
         assert counts["Subject"] == {"plone": 2, "python": 1, "cooking": 1}
 
     def test_a_filter_ignores_its_own_selection_for_its_counts(self):
-        _results, _options, counts, _selected = narrow(BASE, NO_ALLOW_LISTS, {"Subject": {"cooking"}})
+        _results, _options, counts, _selected = narrow(
+            BASE, NO_ALLOW_LISTS, {"Subject": {"cooking"}}
+        )
         assert counts["Subject"] == {"plone": 2, "python": 1, "cooking": 1}
 
     def test_other_filters_and_the_text_limit_the_counts(self):
@@ -124,7 +133,9 @@ class TestCounts:
 
 class TestSelections:
     def test_a_value_outside_the_base_results_is_ignored(self):
-        results, _options, _counts, selected = narrow(BASE, NO_ALLOW_LISTS, {"Subject": {"crafted"}})
+        results, _options, _counts, selected = narrow(
+            BASE, NO_ALLOW_LISTS, {"Subject": {"crafted"}}
+        )
         assert results == ["news", "talk", "page", "bare"]
         assert selected["Subject"] == set()
 
