@@ -55,7 +55,7 @@ def _text_matches(catalog, brains, term):
         return set()
     try:
         return {
-            brain.getRID()
+            brain.getPath()
             for brain in catalog(SearchableText=term, UID=[brain.UID for brain in brains])
         }
     except ParseError:
@@ -116,7 +116,7 @@ def _narrowed(context, request, querystring, allow_lists, chosen, term):
     if limit:
         brains = brains[:limit]
     entries = [
-        (brain.getRID(), {field: _as_values(getattr(brain, field, None)) for field in allow_lists})
+        (brain.getPath(), {field: _as_values(getattr(brain, field, None)) for field in allow_lists})
         for brain in brains
     ]
     catalog = getToolByName(context, "portal_catalog")
@@ -226,9 +226,19 @@ class FilteredListingBlockView(ListingBlockView):
     def summaries(self):
         if not self.paged:
             return super().summaries()
-        catalog = getToolByName(self.context, "portal_catalog")._catalog
         page = self.narrowed.results[self.start : self.start + self.page_size]
-        return summarize_brains(self.request, [catalog[rid] for rid in page])
+        return summarize_brains(self.request, self._brains_at(page))
+
+    def _brains_at(self, paths):
+        if not paths:
+            return []
+        catalog = getToolByName(self.context, "portal_catalog")
+        found = {
+            brain.getPath(): brain
+            # The paths come from a search that already checked permissions.
+            for brain in catalog.unrestrictedSearchResults(path={"query": paths, "depth": 0})
+        }
+        return [found[path] for path in paths if path in found]
 
     @cached_property
     def _base_url(self):

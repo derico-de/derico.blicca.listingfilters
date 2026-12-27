@@ -4,7 +4,8 @@
 ## 1.0.0a8 (unreleased)
 
 
-- Nothing changed yet.
+- Filtered and paged listings no longer use ZCatalog internals, so they also
+  work with `plone.pgcatalog`.
 
 
 ## 1.0.0a7 (2026-12-25)
