@@ -346,6 +346,7 @@ async function visit(page) {
     link.classList.add('active');
   });
   const highlighted = await tagStyle(keyword);
+  highlighted.color = await filtered.locator('.listing-filters-search button').evaluate((node) => getComputedStyle(node).color);
   await keyword.evaluate((link) => link.remove());
   await red.hover();
   expectEqual(await underline(red), 'none', 'hovering a tag does not underline its text');
@@ -422,9 +423,19 @@ async function visit(page) {
   expectEqual(await tagWidth(selected), unselectedWidth, 'the checkmark does not shift adjacent options');
   await until(() => tagStyle(selected), highlighted, 'the selected tag keeps its contrasting text on focus');
   expectEqual(await selected.evaluate((node) => getComputedStyle(node).outlineStyle !== 'none'), true, 'keyboard focus is visible on the selection');
+  await selected.blur();
+  await until(() => tagStyle(selected), highlighted, 'a selected tag uses the search button text color without focus');
   await selected.hover();
   expectEqual(await underline(selected), 'none', 'a selected tag stays button-like on hover');
   expectEqual(await underline(filtered.locator('.listing-filters-reset')), 'underline', 'reset reads as a link');
+  const compact = await filtered.locator('.listing-filters-reset-region').evaluate((row) => {
+    const bottom = row.parentElement.querySelector('.listing-filter-options').getBoundingClientRect().bottom;
+    const total = row.querySelector('.listing-results-count').getBoundingClientRect();
+    const reset = row.querySelector('.listing-filters-reset').getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return Math.abs(reset.top - bottom - 0.5 * rem) < 1 && total.right < reset.left && total.top < reset.bottom;
+  });
+  expectEqual(compact, true, 'the total sits beside reset half a rem below the filters');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/selected.png`, fullPage: true });
 
   const search = filtered.locator('.listing-filters-search input[type=search]');
@@ -499,7 +510,8 @@ async function boxKeptUntilLoaded(page, image, when) {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/pending-image.png`, fullPage: true });
   release();
-  await page.waitForFunction((node) => node.complete && node.naturalWidth, await image.elementHandle(), { timeout: 8000 });
+  // Responsive sizing can round the decoded one-pixel fixture's naturalWidth to zero.
+  await image.evaluate((node) => node.decode());
   expectEqual(await boxOf(image), pending, 'a loaded image keeps its box');
   await page.unroute(/@@images/);
 }

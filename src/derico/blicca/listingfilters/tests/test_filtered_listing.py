@@ -100,7 +100,8 @@ class ListingCase:
 
     def selected(self, block, field):
         return [
-            (a.text or "").strip() for a in block.xpath(f'{self._links(field)}[@aria-current="true"]')
+            (a.text or "").strip()
+            for a in block.xpath(f'{self._links(field)}[@aria-current="true"]')
         ]
 
     def href(self, block, field, title):
@@ -599,10 +600,11 @@ class TestInjection(ListingCase):
         (group,) = block.xpath('.//*[@id="listing-block-1-filter-Subject"]')
         assert group.get("hidden") is not None
 
-    def test_nothing_to_reset_keeps_its_place_hidden(self):
-        block = self.render(listing(SUBJECT_FILTER))
+    def test_reset_region_shows_the_capped_total_even_without_a_selection(self):
+        block = self.render(listing(SUBJECT_FILTER, b_size=2, limit=3))
         (reset,) = block.xpath('.//*[@id="listing-block-1-reset"]')
-        assert reset.get("hidden") is not None
+        assert reset.get("hidden") is None
+        assert reset.text_content().strip() == "3 results"
 
     def test_the_pager_is_inside_the_results_region(self):
         block = self.render(listing(SUBJECT_FILTER, b_size=1))

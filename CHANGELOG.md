@@ -6,6 +6,10 @@
 
 - Filtered and paged listings no longer use ZCatalog internals, so they also
   work with `plone.pgcatalog`.
+- Show the total number of matching results across pages beside Reset filters
+  and move the row closer to the filters.
+- Selected, hovered and keyboard-focused filter tags now use the same text
+  color as the search button.
 
 
 ## 1.0.0a7 (2026-12-25)

@@ -201,19 +201,20 @@ const JOURNEYS = [
       [turn('next'), { titles: ['Delta', 'Epsilon'], pager: 'Page 2 of 3', params: { b_start: ['2'] } }],
       [pick('Subject', 'red'), { titles: ['Alpha', 'Beta'], pager: null, options: { Subject: ['red', 'green', 'gone'] }, params: { Subject: ['red'] } }],
       [pick('Subject', 'green'), { titles: ['Alpha', 'Beta'], pager: 'Page 1 of 2', params: { Subject: ['green', 'red'] } }],
-      [turn('next'), { titles: ['Epsilon', 'Gamma'], pager: 'Page 2 of 2', params: { Subject: ['green', 'red'], b_start: ['2'] } }],
+      [turn('next'), { titles: ['Epsilon', 'Gamma'], total: '4 results', pager: 'Page 2 of 2', params: { Subject: ['green', 'red'], b_start: ['2'] } }],
       [
         search('needle'),
         {
           titles: ['Gamma'],
+          total: '1 result',
           pager: null,
           options: { Subject: ['red', 'green', 'gone'] },
           selected: { Subject: ['red', 'green'] },
           params: { Subject: ['green', 'red'], SearchableText: ['needle'] },
         },
       ],
-      [reset, { titles: ['Alpha', 'Beta'], pager: 'Page 1 of 3', term: '', params: {}, reset: false }],
-      [search('zzzz'), { empty: true, hidden: [], options: { Subject: ['red', 'green', 'gone'] }, params: { SearchableText: ['zzzz'] } }],
+      [reset, { titles: ['Alpha', 'Beta'], total: '5 results', pager: 'Page 1 of 3', term: '', params: {}, reset: false }],
+      [search('zzzz'), { empty: true, total: '0 results', hidden: [], options: { Subject: ['red', 'green', 'gone'] }, params: { SearchableText: ['zzzz'] } }],
     ],
   },
   {
@@ -321,6 +322,7 @@ async function stateOf(page, id, expected) {
     }
     if (key === 'pager') state.pager = await pagerText(listing);
     if (key === 'rels') state.rels = await listing.locator('.listing-pager a').evaluateAll((links) => links.map((link) => link.rel));
+    if (key === 'total') state.total = (await listing.locator('.listing-results-count').innerText()).trim();
     if (key === 'reset') state.reset = await listing.locator('.listing-filters-reset').isVisible();
     if (key === 'term') state.term = await listing.locator('.listing-filters-search input[type=search]').inputValue();
     if (key === 'empty') state.empty = (await listing.locator('.listing-empty').count()) === 1;
