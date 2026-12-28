@@ -499,7 +499,8 @@ async function boxKeptUntilLoaded(page, image, when) {
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/pending-image.png`, fullPage: true });
   release();
-  await page.waitForFunction((node) => node.complete && node.naturalWidth, await image.elementHandle(), { timeout: 8000 });
+  // Responsive sizing can round the decoded one-pixel fixture's naturalWidth to zero.
+  await image.evaluate((node) => node.decode());
   expectEqual(await boxOf(image), pending, 'a loaded image keeps its box');
   await page.unroute(/@@images/);
 }
