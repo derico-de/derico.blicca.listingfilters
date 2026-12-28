@@ -120,6 +120,7 @@ Filters render above the results, the pager below them:
     </ul>
   </div>
   <div id="listing-<block id>-reset" class="listing-filters-reset-region">
+    <span class="listing-results-count" role="status">3 results</span>
     <a class="listing-filters-reset pat-inject" href="…">Reset filters</a>
   </div>
 </div>
@@ -134,10 +135,12 @@ Filters render above the results, the pager below them:
 </div>
 ```
 
-The count is only there for a filter without an allow list. The search field
+The total below the filters counts matching results across all pages. The
+reset link appears beside it only when a visitor selects an option or enters
+a search term. Individual options show counts only without an allow list.
+A filter with nothing to offer keeps its region `hidden`. The search field
 stays out of every region an injection swaps, so typing carries on while the
-results change. A filter with nothing to offer, and reset with nothing to
-reset, keep their region `hidden`.
+results change.
 
 ## How it works
 
@@ -194,12 +197,12 @@ A theme can override these custom properties on an ancestor:
 
 | Custom property | Default | Sets |
 | --- | --- | --- |
-| `--listing-filters-gap` | `1.5rem` | the space between the filters, and around them and the pager |
+| `--listing-filters-gap` | `1.5rem` | the space between filter columns, below the filters and above the pager |
 | `--listing-filters-column` | `16rem` | the narrowest a filter gets before it moves to a new row; it grows into the rest |
 | `--listing-filters-search-width` | `30ch` | the width of the search |
 | `--listing-filters-radius` | `--bs-btn-border-radius` | an option's corners |
 | `--listing-filters-accent` | the active button colors for options, `--bs-primary` for search | a selected option and the search button |
-| `--listing-filters-accent-contrast` | `--bs-btn-active-color` for options, `#fff` for search | the text on the accent |
+| `--listing-filters-accent-contrast` | `#fff` | text on the search button and on selected, hovered or keyboard-focused options |
 
 While a request runs, `.listing-results` is dimmed. On a public page it has the
 class `injecting`, on the canvas an ancestor has `aria-busy="true"`.

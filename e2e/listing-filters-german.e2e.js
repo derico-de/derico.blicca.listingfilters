@@ -161,6 +161,10 @@ async function visitor(page) {
   });
   expectEqual(spaced, true, 'the selected label stays on one line with half a rem before the count');
   expectEqual((await listing.locator('.listing-filters-reset').textContent()).trim(), 'Filter zurücksetzen', 'reset is German');
+  const total = listing.locator('.listing-results-count');
+  expectEqual((await total.innerText()).trim(), '3 Ergebnisse', 'the filtered total covers both pages in German');
+  await swapOrLoad(page, listing, () => listing.locator('[data-listing-value="green"]').click());
+  expectEqual((await total.innerText()).trim(), '1 Ergebnis', 'one match uses the German singular');
 }
 
 run(
