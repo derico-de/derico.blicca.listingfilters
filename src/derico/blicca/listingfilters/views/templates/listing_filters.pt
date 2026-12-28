@@ -61,9 +61,13 @@
   </tal:group>
 
   <div class="listing-filters-reset-region"
-       tal:define="reset_url view/reset_url"
-       tal:attributes="id view/reset_region;
-                       hidden python: None if reset_url else 'hidden'">
+       tal:define="reset_url view/reset_url;
+                   count python: len(view.narrowed.results)"
+       tal:attributes="id view/reset_region">
+    <span class="listing-results-count" role="status">
+      <tal:one tal:condition="python: count == 1" i18n:translate="">1 result</tal:one>
+      <tal:many tal:condition="python: count != 1" i18n:translate=""><tal:count i18n:name="count" tal:replace="count" /> results</tal:many>
+    </span>
     <a tal:condition="reset_url"
        tal:attributes="href reset_url;
                        class python: f'listing-filters-reset {view.inject_class or str()}'.strip();

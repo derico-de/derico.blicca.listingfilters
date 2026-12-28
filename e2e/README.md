@@ -62,7 +62,7 @@ every kind of configuration that offers it.
 
 | Interaction | JS | no-JS |
 |---|---|---|
-| Plone keyword styling, height and alignment with search, whole-tag hover without an underline, stable width and visible keyboard focus on selection | Story 2–3 | Same stylesheet |
+| Plone keyword styling, height and alignment with search, whole-tag hover without an underline, search button text color on hover and selection, stable width and visible keyboard focus on selection | Story 2–3 | Same stylesheet |
 | Selecting a counted option keeps its size and leaves space between the label and count | German 2 | Same stylesheet |
 | Pick and unpick an option | Matrix 3 (`one`, `several`, `both`) | Matrix 3 |
 | Values of one filter widen, different filters narrow | Matrix 3 (`one`, `several`) | Matrix 3 |
@@ -79,6 +79,7 @@ every kind of configuration that offers it.
 | Live search waits for an IME composition to end | Matrix 5 | does not apply |
 | Emptying the live search restores the results | Matrix 5 | does not apply |
 | Live search within a selection on a later page keeps the selection, returns to page 1 and sends the state other listings reached since the page loaded | Matrix 5 (`both`) | does not apply |
+| Total across pages follows the selection, search and reset, including zero and one result | Matrix 3 (`both`), German 2 | Matrix 3 (`both`) |
 | Reset shows only with a selection or a term | Matrix 1, 3 | Matrix 3 |
 | Reset empties the search and the listing's parameters | Matrix 3; story 4 | Matrix 3 |
 | Pager next and previous, last page without next | Matrix 3 (`paged`, `both`, `wins`, `capped`) | Matrix 3 |
