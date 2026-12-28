@@ -119,6 +119,31 @@ class TestOverride(ListingCase):
         assert IDericoBliccaListingfiltersLayer.extends(IPloneBliccaAuroraeditorLayer)
 
 
+class PublicCatalog:
+    """The catalog tool without ZCatalog's internals, as plone.pgcatalog replaces it."""
+
+    def __init__(self, tool):
+        self._tool = tool
+
+    def __call__(self, *args, **kw):
+        return self._tool(*args, **kw)
+
+    def __getattr__(self, name):
+        if name == "_catalog":
+            raise AttributeError(name)
+        return getattr(self._tool, name)
+
+
+class TestOtherCatalogTools(ListingCase):
+    def test_filters_and_pages_need_only_the_public_catalog_api(self):
+        catalog = PublicCatalog(api.portal.get_tool("portal_catalog"))
+        data = {**listing(SUBJECT_FILTER, TEXT_FILTER, sort_order="descending"), "batchSize": 2}
+        self.pick(Subject="plone", SearchableText="plone")
+        with mock.patch.object(filtered_listing_block_view, "getToolByName", return_value=catalog):
+            block = self.render(data)
+        assert self.titles(block) == ["Plone talk", "Plone news"]
+
+
 class TestNoFilters(ListingCase):
     def test_a_listing_without_filters_prints_no_filter_markup(self):
         block = self.render({"@type": "listing", "querystring": {"query": [IN_BASE]}})
