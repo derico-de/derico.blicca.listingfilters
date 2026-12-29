@@ -4,7 +4,7 @@
 ## 1.0.0a9 (unreleased)
 
 
-- Nothing changed yet.
+- Show screenshots in the README.
 
 
 ## 1.0.0a8 (2026-12-29)
