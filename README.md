@@ -18,6 +18,16 @@ The add-on replaces the Listing block's rendering and adds a setting to its
 sidebar. Staff keep a single listing block, one query serves the results and
 the options, and a listing with no filters renders exactly as it did.
 
+## Screenshots
+
+A listing without filters:
+
+![A grid listing of six degree programmes](https://raw.githubusercontent.com/derico-de/derico.blicca.listingfilters/main/docs/screenshots/listing.png)
+
+The same listing with a text search and a tag filter, narrowed to one tag:
+
+![The listing with a search field and tag buttons with result counts above it, the tag Bachelor selected and three results left](https://raw.githubusercontent.com/derico-de/derico.blicca.listingfilters/main/docs/screenshots/listing-filters.png)
+
 ## Features
 
 - **Options from the listing's own results**, each with the number of
