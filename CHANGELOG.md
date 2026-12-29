@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 1.0.0a8 (unreleased)
+## 1.0.0a8 (2026-12-29)
 
 
 - Filtered and paged listings no longer use ZCatalog internals, so they also
