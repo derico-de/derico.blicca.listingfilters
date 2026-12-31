@@ -1,6 +1,5 @@
-# The committed build output stays byte for byte what the bundle build writes:
-# CI compares the two.
-exclude: '^src/.*/static/'
+# Build output and scaffold metadata must stay as their generators wrote them.
+exclude: '^(\.copier-answers.*\.ya?ml$|src/.*/static/|src/.*/upgrades/[^/]+/metadata\.txt$)'
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
@@ -10,9 +9,9 @@ repos:
       - id: trailing-whitespace
       - id: check-merge-conflict
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.3.0
+    rev: v0.16.6
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
   # The editor half's own checks, the ones CI's bundle job runs. `cd`, not
