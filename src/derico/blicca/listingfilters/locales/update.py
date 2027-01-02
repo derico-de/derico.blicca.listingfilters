@@ -14,13 +14,14 @@ POT = f"{DOMAIN}.pot"
 
 # ignore node_modules files resulting in errors
 EXCLUDES = "*.html *json-schema*.xml"
-UNREADABLE = "There was an error processing"
+I18NDUDE_ERROR = "There was an error"
 
 
 def _run(*command):
     # From locales/, so that the catalogs name their sources as ../views/...
-    process = subprocess.run(command, cwd=LOCALES, check=True, stdout=subprocess.PIPE, text=True)
+    process = subprocess.run(command, cwd=LOCALES, stdout=subprocess.PIPE, text=True)
     print(process.stdout, end="")
+    process.check_returncode()
     return process.stdout
 
 
@@ -29,7 +30,7 @@ def _rebuild():
         "i18ndude", "rebuild-pot", "--pot", POT, "--exclude", EXCLUDES, "--create", DOMAIN, ".."
     )
     # i18ndude exits with 0 here, and a sync would delete the file's translations.
-    if UNREADABLE in output:
+    if I18NDUDE_ERROR in output:
         raise SystemExit("Catalogs not synced: fix the files i18ndude could not process.")
 
 
