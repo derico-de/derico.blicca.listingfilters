@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 1.0.0a10 (unreleased)
+## 1.0.0a10 (2027-01-02)
 
 
 - Repair `locales/update.py`. It runs from any directory, picks up new texts on
