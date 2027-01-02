@@ -4,7 +4,8 @@
 ## 1.0.0a10 (unreleased)
 
 
-- Nothing changed yet.
+- Repair `locales/update.py`. It runs from any directory, picks up new texts on
+  the first run, and keeps the translations when i18ndude cannot read a file.
 
 
 ## 1.0.0a9 (2026-12-29)
